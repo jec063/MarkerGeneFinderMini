@@ -176,3 +176,37 @@ def test_missing_sample_is_actionable(monkeypatch):
     assert not page.exception
     assert any('Switch to Upload my bundles' in error.value for error in page.error)
     assert not page.table and 'comparison' not in page.session_state
+
+
+def test_overlap_against_exported_sets():
+    from compare import load
+    from upload import cluster_overview
+
+    left = ROOT/'pancreas/results/earlier.zip'
+    right = ROOT/'pancreas/results/later.zip'
+    earlier = load(left)['markers']
+    later = load(right)['markers']
+    for row in cluster_overview(compare(left, right), ['alpha', 'beta', 'duct']):
+        cluster = row['Cluster']
+        a = set(earlier.loc[earlier.cluster == cluster, 'gene'])
+        b = set(later.loc[later.cluster == cluster, 'gene'])
+        assert row['In both'] == len(a & b)
+        assert row['In either'] == len(a | b)
+        assert row['Overlap'] == f'{len(a & b) / len(a | b):.1%}'
+
+
+def test_gene_lookup_is_independent_of_selected_cluster():
+    page = AppTest.from_file(ROOT/'streamlit_app.py').run()
+    page.button[0].click().run(timeout=30)
+    assert page.selectbox(key='shared_cluster').value == 'alpha'
+    search = page.text_input(key='gene_query')
+    search.set_value(' glp1r ').run()
+    hits = page.dataframe[0].value.set_index('Cluster')
+    assert hits.loc['beta'].to_dict() == {
+        'Gene': 'GLP1R', 'Shortlist change': 'added',
+        'Earlier rank': 'Unavailable', 'Later rank': '12',
+    }
+    page.text_input(key='gene_query').set_value('glp').run()
+    assert any('No matching gene identifier' in msg.value for msg in page.info)
+    page.button[0].click().run()
+    assert page.text_input(key='gene_query').value == ''

@@ -39,6 +39,13 @@ new 25% threshold. **WSCD2** moves from rank 3 to 2 with unchanged statistics.
 the page leaves its cause unknown. Independent full results place it at earlier
 rank 22; that information is deliberately not supplied to the page.
 
+To explore the sample, enter **GLP1R** in **Find a gene across shared clusters**.
+The lookup matches the full identifier case-insensitively, even when a different
+cluster is selected. The beta result shows an unavailable earlier rank and a
+later rank of 12. The beta overview shows 11 genes in both exports out of 29
+distinct genes, giving **37.9% Jaccard overlap**. Reranking affects the rank
+comparison while preserving membership.
+
 The overview distinguishes membership changes (added + removed) from all changed
 entries (also reranked); neither measures biological change. The JSON download
 contains all clusters; the selector only filters the view.
@@ -47,7 +54,7 @@ contains all clusters; the selector only filters the view.
 
 1. `compare.py`: existing export-only comparison and conservative explanation rules.
 2. `upload.py`: bounded ZIP validation and adapter; `streamlit_app.py`: separate UI.
-3. `test_compare.py`, `test_page.py`: 17 expression-data-free experiment tests, including sample/upload state changes.
+3. `test_compare.py`, `test_page.py`: expression-data-free experiment tests, including sample/upload state changes.
 4. [PBMC page verification](PAGE_VERIFICATION.md) and [Muraro QA](pancreas/QA.md):
    browser observations, independent checks, limitations and reproduction commands.
 
