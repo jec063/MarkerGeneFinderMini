@@ -123,6 +123,19 @@ def main():
         expect(app.get_by_role('combobox',name='Shared cluster',exact=True)).to_have_value('alpha')
         expect(app.get_by_text('Invalid or incomplete export bundle:',exact=False)).to_have_count(0,timeout=60000)
         download('sample-after-invalid-upload')
+        app.get_by_text('PBMC scenarios', exact=True).click()
+        wait_counts(app, [7, 7, 12, 1])
+        for scenario, counts in [('Shorten the shortlist', [0, 10, 0, 10]),
+                                 ('Change both settings', [0, 10, 9, 1])]:
+            app.get_by_role('combobox', name='PBMC scenario', exact=True).click()
+            app.get_by_role('option', name=scenario, exact=True).click()
+            wait_counts(app, counts)
+        with page.expect_download() as pbmc_download:
+            app.get_by_text('Download comparison JSON', exact=True).click()
+        pbmc_path = args.output / 'pbmc-combined.json'
+        pbmc_download.value.save_as(pbmc_path)
+        assert json.loads(pbmc_path.read_text()) == compare(ROOT/'extended/A.zip', ROOT/'extended/combined/B.zip')
+        checks.append({'pbmc_scenario_switches_and_download_verified': True})
         browser.close()
     result={'checks':checks,'setting_and_cluster_overview_correct':True,
             'sample_upload_switch_clears_visible_results':True,'invalid_upload_does_not_reuse_sample':True,

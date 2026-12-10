@@ -34,15 +34,28 @@ def use_sample():
 
 
 st.button('Try sample comparison',on_click=use_sample)
-mode=st.radio('Comparison inputs',['Upload my bundles','Muraro sample'],
+mode=st.radio('Comparison inputs',['Upload my bundles','Muraro sample','PBMC scenarios'],
               key='input_mode',on_change=clear,horizontal=True)
-if mode=='Muraro sample':
-    st.info('Muraro pancreas sample: alpha, beta and duct versus the rest. Both runs use the same log1p_cp10k layer and Scanpy; min_pct changes from 0.10 to 0.25.')
+if mode in ('Muraro sample', 'PBMC scenarios'):
+    if mode == 'Muraro sample':
+        st.info('Muraro pancreas sample: alpha, beta and duct versus the rest. Both runs use the same log1p_cp10k layer and Scanpy; min_pct changes from 0.10 to 0.25.')
+        paths = ('pancreas/results/earlier.zip', 'pancreas/results/later.zip')
+    else:
+        scenarios = {
+            'Raise minimum detection': 'sample/B.zip',
+            'Shorten the shortlist': 'extended/top_n/B.zip',
+            'Change both settings': 'extended/combined/B.zip',
+        }
+        scenario = st.selectbox('PBMC scenario', list(scenarios), key='pbmc_scenario', on_change=clear)
+        st.caption('All three scenarios start with the same PBMC3k B-cell export '
+                   '(minimum detection 5%, top 20). The later export raises minimum '
+                   'detection to 10%, shortens the list to 10 genes, or does both.')
+        paths = ('extended/A.zip', scenarios[scenario])
     try:
-        a,b=[(ROOT/'pancreas/results'/name).read_bytes() for name in ['earlier.zip','later.zip']]
+        a, b = [(ROOT / path).read_bytes() for path in paths]
     except OSError:
         clear()
-        st.error('The bundled Muraro sample could not be loaded. Switch to Upload my bundles to compare your own exports.')
+        st.error(f'The bundled {mode} could not be loaded. Switch to Upload my bundles to compare your own exports.')
         st.stop()
 else:
     earlier=st.file_uploader('Earlier run',type=['zip'],key='earlier',on_change=clear)

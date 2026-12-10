@@ -19,6 +19,13 @@ PYTHONPATH=. MPLCONFIGDIR=/tmp/mgf-mpl .venv/bin/python -m streamlit run \
   experiments/compare_marker_runs/streamlit_app.py --server.port 8507
 ```
 
+Choose **PBMC scenarios** in **Comparison inputs** to explore three comparisons
+from the same PBMC3k B-cell baseline. **Raise minimum detection** changes
+`min_pct` from 0.05 to 0.10. **Shorten the shortlist** changes `top_n` from
+20 to 10. **Change both settings** applies both changes. The selected pair
+drives the settings table, gene lookup, rank chart, downloads and checksums.
+These are recorded runs and can be reproduced with the ZIPs below.
+
 Open http://localhost:8507 and click **Try sample comparison** to load the Muraro
 bundles immediately. Use **Comparison inputs** to switch between the sample and
 **Upload my bundles**; changing inputs clears the previous results and cluster
