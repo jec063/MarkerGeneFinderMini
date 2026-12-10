@@ -53,6 +53,18 @@ def main():
         cutoff.fill('5')
         cutoff.press('Enter')
         expect(app.get_by_text('Shared genes at top 5: 3 of 5 (60.0%).', exact=True)).to_be_visible()
+        app.get_by_text('Show genes at this cutoff', exact=True).click()
+        with page.expect_download() as member_download:
+            app.get_by_text('Download genes at cutoff', exact=True).click()
+        member_path = args.output / 'top-5-beta.json'
+        member_download.value.save_as(member_path)
+        selection = json.loads(member_path.read_text())
+        assert (selection['cluster'], selection['cutoff'], selection['shared_genes']) == ('beta', 5, 3)
+        members = {row['gene']: row for row in selection['members']}
+        assert len(members) == 7
+        assert {gene for gene, row in members.items() if row['membership'] == 'both'} == {'INS', 'WSCD2', 'MAFA'}
+        assert members['HHATL']['earlier_rank'] == 6 and members['ZNF385D']['later_rank'] is None
+        checks.append({'cutoff_membership_download_verified': True})
         with page.expect_download() as depth_download:
             app.get_by_text('Download rank-depth CSV', exact=True).click()
         csv_path = args.output / 'rank-depth-beta.csv'

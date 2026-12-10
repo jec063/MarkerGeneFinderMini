@@ -14,6 +14,7 @@ sys.path.insert(0,str(ROOT.parents[1]))
 sys.path.insert(0,str(ROOT))
 from upload import BundleError,compare_uploads,dataset_notice,reason_label,cluster_overview
 from comparison_receipt import comparison_receipt
+from cutoff_membership import cutoff_membership
 from rank_depth import rank_depth_profile
 
 st.set_page_config(page_title='CellCoPilot · Compare exported runs',layout='wide')
@@ -177,6 +178,24 @@ else:
         cluster_slug = re.sub(r'[^a-zA-Z0-9_-]+', '_', cluster)[:80]
         st.download_button('Download rank-depth CSV', depths.to_csv(index=False),
                            file_name=f'rank-depth-{cluster_slug}.csv', mime='text/csv', on_click='ignore')
+        if st.checkbox('Show genes at this cutoff'):
+            members = cutoff_membership(rows, cutoff)
+            labels = {'both': 'Both', 'earlier_only': 'Earlier only', 'later_only': 'Later only'}
+            table = pd.DataFrame(members).rename(columns={
+                'gene': 'Gene', 'earlier_rank': 'Earlier rank', 'later_rank': 'Later rank',
+                'membership': 'In top k',
+            })
+            table['In top k'] = table['In top k'].map(labels)
+            for column in ('Earlier rank', 'Later rank'):
+                table[column] = table[column].astype('Int64').astype('string').fillna('No exported row')
+            st.dataframe(table, hide_index=True, width='stretch')
+            st.caption('A rank greater than the cutoff places the gene farther down that export. '
+                       'A missing row leaves its rank unknown.')
+            selection = {'cluster': cluster, 'cutoff': cutoff, 'shared_genes': point['shared_genes'],
+                         'members': members}
+            st.download_button('Download genes at cutoff', json.dumps(selection, indent=2) + '\n',
+                               file_name=f'top-{cutoff}-{cluster_slug}.json',
+                               mime='application/json', on_click='ignore')
     counts={k:sum(r['change']==k for r in rows) for k in ['added','removed','reranked','unchanged']}
     st.header('Exported shortlist changes')
     st.table(pd.DataFrame([{'Added':counts['added'],'Removed':counts['removed'],'Reranked':counts['reranked'],'Unchanged':counts['unchanged']}]))
