@@ -1,5 +1,6 @@
 """Verify sample/upload mode parity against the retained bundles in Chromium."""
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -46,6 +47,20 @@ def main():
         select('beta')
         wait_counts(app,[9,9,10,1])
         app.get_by_text('The Earlier run export has no row for these genes',exact=False).wait_for()
+        expect(app.get_by_text('Shared genes at top 10: 7 of 10 (70.0%).', exact=True)).to_be_visible()
+        cutoff = app.get_by_role('spinbutton', name='Inspect rank cutoff')
+        cutoff.fill('5')
+        cutoff.press('Enter')
+        expect(app.get_by_text('Shared genes at top 5: 3 of 5 (60.0%).', exact=True)).to_be_visible()
+        with page.expect_download() as depth_download:
+            app.get_by_text('Download rank-depth CSV', exact=True).click()
+        csv_path = args.output / 'rank-depth-beta.csv'
+        depth_download.value.save_as(csv_path)
+        with csv_path.open(newline='') as source:
+            points = list(csv.DictReader(source))
+        assert [int(point['cutoff']) for point in points] == list(range(1, 21))
+        assert points[4] == {'cutoff': '5', 'shared_genes': '3', 'agreement': '0.6'}
+        assert points[-1] == {'cutoff': '20', 'shared_genes': '11', 'agreement': '0.55'}
         download('sample-beta')
         app.get_by_role('heading',name='Added to exported shortlist',exact=True).scroll_into_view_if_needed()
         page.screenshot(path=str(args.output/'sample-beta.png'))
@@ -59,7 +74,9 @@ def main():
         expect(app.locator('input[type=file]')).to_have_count(2,timeout=60000)
         expect(app.get_by_role('heading',name='Exported shortlist changes',exact=True)).to_have_count(0)
         expect(app.get_by_text('Download comparison JSON',exact=True)).to_have_count(0)
-        for i,path in enumerate([earlier,later]):app.locator('input[type=file]').nth(i).set_input_files(str(path))
+        for i, path in enumerate([earlier, later]):
+            app.locator('input[type=file]').nth(i).set_input_files(str(path))
+            expect(app.get_by_text(path.name, exact=True)).to_be_visible(timeout=60000)
         app.get_by_role('heading',name='Exported shortlist changes',exact=True).wait_for();page.wait_for_timeout(800)
         select('beta');wait_counts(app,[9,9,10,1]);download('uploaded-beta')
         # An invalid replacement must remove the uploaded result, not show the sample.
