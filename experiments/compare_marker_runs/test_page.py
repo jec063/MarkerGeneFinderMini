@@ -319,3 +319,47 @@ def test_offline_verifier_cli(tmp_path):
         receipt_path.write_bytes(invalid)
         code, result = run()
         assert code == 2 and not result['verified'] and result['error']
+
+
+@pytest.mark.parametrize('left,right', [
+    ('pancreas/results/earlier.zip', 'pancreas/results/later.zip'),
+    ('sample/A', 'extended/top_n/B'),
+    ('sample/A', 'sample/A'),
+])
+def test_cutoff_members_against_original_rankings(left, right):
+    from compare import load
+    from cutoff_membership import cutoff_membership
+
+    paths = [ROOT/left, ROOT/right]
+    frames = [load(path)['markers'] for path in paths]
+    report = compare(*paths)
+    for cluster in set(frames[0].cluster) & set(frames[1].cluster):
+        ranks = [dict(zip(group.gene, group['rank']))
+                 for frame in frames for group in [frame[frame.cluster == cluster]]]
+        rows = [row for row in report['markers'] if row['cluster'] == cluster]
+        for k in range(1, min(map(len, ranks)) + 1):
+            a, b = [{gene for gene, rank in run.items() if rank <= k} for run in ranks]
+            members = cutoff_membership(rows, k)
+            assert len(members) == len(a | b)
+            assert {item['gene'] for item in members} == a | b
+            for item in members:
+                gene = item['gene']
+                assert item['earlier_rank'] == ranks[0].get(gene)
+                assert item['later_rank'] == ranks[1].get(gene)
+                assert item['membership'] == ('both' if gene in a & b else
+                                              'earlier_only' if gene in a else 'later_only')
+
+
+def test_cutoff_inspector_updates_when_cutoff_changes():
+    page = AppTest.from_file(ROOT/'streamlit_app.py').run()
+    page.button[0].click().run(timeout=30)
+    page.selectbox(key='shared_cluster').set_value('beta').run()
+    page.number_input[0].set_value(5).run()
+    page.checkbox[0].check().run()
+    table = page.dataframe[0].value.set_index('Gene')
+    assert len(table) == 7
+    assert table.loc['HHATL'].to_dict() == {
+        'Earlier rank': '6', 'Later rank': '4', 'In top k': 'Later only'}
+    assert table.loc['ZNF385D', 'Later rank'] == 'No exported row'
+    page.number_input[0].set_value(1).run()
+    assert page.dataframe[0].value.Gene.tolist() == ['INS']

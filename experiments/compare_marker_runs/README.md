@@ -53,6 +53,11 @@ to read the exact count, or use **Download rank-depth CSV** for every cutoff
 in the selected cluster. The CSV records the cutoff, shared gene count, and
 agreement as a fraction. The denominator is the cutoff k. The whole-list
 Jaccard score above uses the union of the two lists as its denominator.
+Select **Show genes at this cutoff** to see each gene that appears in either
+top-k list. For beta at k=5, INS, WSCD2 and MAFA are in both. HHATL moves
+from earlier rank 6 to later rank 4. ZNF385D has earlier rank 2 and no
+later exported row. **Download genes at cutoff** saves the selected cluster,
+cutoff, shared count and member ranks as JSON. Missing ranks are `null`.
 Only the common exported depth is available. Tied or skipped ranks make
 prefixes ambiguous, so the page explains when it cannot draw the curve.
 
