@@ -53,7 +53,7 @@ def main():
         cutoff.fill('5')
         cutoff.press('Enter')
         expect(app.get_by_text('Shared genes at top 5: 3 of 5 (60.0%).', exact=True)).to_be_visible()
-        app.get_by_role('checkbox', name='Show genes at this cutoff').check()
+        app.get_by_text('Show genes at this cutoff', exact=True).click()
         with page.expect_download() as member_download:
             app.get_by_text('Download genes at cutoff', exact=True).click()
         member_path = args.output / 'top-5-beta.json'
