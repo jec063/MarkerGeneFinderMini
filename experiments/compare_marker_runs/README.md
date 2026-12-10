@@ -69,7 +69,20 @@ how many cells of that type were in the source dataset.
 
 Choose **Download comparison receipt** and **Download comparison JSON**.
 From the directory containing the two original ZIPs and the downloaded files,
-run:
+run the script provided by **Download offline verifier**:
+
+```sh
+python verify_receipt.py comparison-receipt.json --earlier earlier.zip --later later.zip --comparison comparison.json
+```
+
+The Python 3 verifier uses the standard library and runs offline. It checks
+file bytes against the receipt you supply. Use a receipt from a trusted source.
+Use `--json` for structured results with expected and actual digests. Exit
+status 0 means all files matched, 1 identifies mismatched or unreadable files,
+and 2 indicates an invalid receipt or command. The script also lives in
+`experiments/compare_marker_runs/verify_receipt.py` in this repository.
+
+For a manual comparison, run:
 
 ```sh
 sha256sum earlier.zip later.zip comparison.json
