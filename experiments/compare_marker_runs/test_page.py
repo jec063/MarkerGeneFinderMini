@@ -363,3 +363,34 @@ def test_cutoff_inspector_updates_when_cutoff_changes():
     assert table.loc['ZNF385D', 'Later rank'] == 'No exported row'
     page.number_input[0].set_value(1).run()
     assert page.dataframe[0].value.Gene.tolist() == ['INS']
+
+
+def test_pbmc_scenarios_use_selected_exports_and_reset_views():
+    from compare import load
+
+    page = AppTest.from_file(ROOT/'streamlit_app.py').run()
+    page.radio(key='input_mode').set_value('PBMC scenarios').run(timeout=30)
+    earlier = ROOT/'extended/A.zip'
+    original = load(earlier)['markers'].set_index('gene')['rank']
+    for label, path in [('Raise minimum detection', 'sample/B.zip'),
+                        ('Shorten the shortlist', 'extended/top_n/B.zip'),
+                        ('Change both settings', 'extended/combined/B.zip')]:
+        page.selectbox(key='pbmc_scenario').set_value(label).run()
+        assert not page.exception and not page.error
+        assert page.text_input(key='gene_query').value == ''
+        later = ROOT/path
+        result = load(later)['markers'].set_index('gene')['rank']
+        shared = original.index.intersection(result.index)
+        expected = {
+            'Added': len(result.index.difference(original.index)),
+            'Removed': len(original.index.difference(result.index)),
+            'Reranked': int((original[shared] != result[shared]).sum()),
+            'Unchanged': int((original[shared] == result[shared]).sum()),
+        }
+        assert page.table[-1].value.iloc[0].to_dict() == expected
+        assert page.selectbox(key='shared_cluster').value == 'B cells'
+        assert page.session_state['comparison'] == compare(earlier, later)
+        page.text_input(key='gene_query').set_value('example lookup').run()
+    page.button[0].click().run()
+    assert page.selectbox(key='shared_cluster').value == 'alpha'
+    assert page.text_input(key='gene_query').value == ''
