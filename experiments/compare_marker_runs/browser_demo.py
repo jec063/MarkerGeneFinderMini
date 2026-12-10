@@ -74,7 +74,9 @@ def main():
         expect(app.locator('input[type=file]')).to_have_count(2,timeout=60000)
         expect(app.get_by_role('heading',name='Exported shortlist changes',exact=True)).to_have_count(0)
         expect(app.get_by_text('Download comparison JSON',exact=True)).to_have_count(0)
-        for i,path in enumerate([earlier,later]):app.locator('input[type=file]').nth(i).set_input_files(str(path))
+        for i, path in enumerate([earlier, later]):
+            app.locator('input[type=file]').nth(i).set_input_files(str(path))
+            expect(app.get_by_text(path.name, exact=True)).to_be_visible(timeout=60000)
         app.get_by_role('heading',name='Exported shortlist changes',exact=True).wait_for();page.wait_for_timeout(800)
         select('beta');wait_counts(app,[9,9,10,1]);download('uploaded-beta')
         # An invalid replacement must remove the uploaded result, not show the sample.
