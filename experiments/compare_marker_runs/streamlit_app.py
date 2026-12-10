@@ -111,6 +111,11 @@ with st.expander('Export coverage and file checksums', expanded=bool(one_sided))
     st.caption('The receipt records SHA-256 checksums for both ZIP files and the complete comparison JSON download.')
     st.download_button('Download comparison receipt', json.dumps(receipt, indent=2) + '\n',
                        file_name='comparison-receipt.json', mime='application/json', on_click='ignore')
+    st.download_button('Download offline verifier', (ROOT / 'verify_receipt.py').read_bytes(),
+                       file_name='verify_receipt.py', mime='text/plain', on_click='ignore')
+    st.caption('Save the receipt and comparison JSON alongside your two ZIPs. Substitute your filenames in this command.')
+    st.code('python verify_receipt.py comparison-receipt.json --earlier earlier.zip '
+            '--later later.zip --comparison comparison.json', language='bash')
 
 shared=st.session_state['shared_clusters']
 if not shared:

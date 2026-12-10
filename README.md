@@ -8,7 +8,7 @@ analysis-settings exports and reproducibility bundles.
 
 **Live app:** [Launch the CellCoPilot Marker Gene Finder](https://cellcopilot-marker-finder.streamlit.app/)
 
-**Experimental comparison demo:** [Compare exported marker runs](https://cellcopilot-compare-runs.streamlit.app/) using the Muraro sample or two uploaded bundles. See how much each cluster’s shortlists overlap and look up a gene’s earlier and later ranks across shared clusters. Explore how agreement changes from the top gene to the full common ranking depth and download the per-cutoff results. Check which clusters appear in each export and download a receipt to verify both ZIPs and the comparison JSON. [Launch and verification instructions](experiments/compare_marker_runs/DEPLOYMENT.md).
+**Experimental comparison demo:** [Compare exported marker runs](https://cellcopilot-compare-runs.streamlit.app/) using the Muraro sample or two uploaded bundles. See how much each cluster’s shortlists overlap and look up a gene’s earlier and later ranks across shared clusters. Explore how agreement changes from the top gene to the full common ranking depth and download the per-cutoff results. Check which clusters appear in each export and download a receipt and an offline Python verifier to check both ZIPs and the comparison JSON. [Launch and verification instructions](experiments/compare_marker_runs/DEPLOYMENT.md).
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.
 

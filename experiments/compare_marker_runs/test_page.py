@@ -280,3 +280,42 @@ def test_receipt_counts_changed_genes_and_one_sided_clusters():
         dict(cluster='B', presence='earlier_only', earlier_rows=1, later_rows=0),
         dict(cluster='C', presence='later_only', earlier_rows=0, later_rows=1),
     ]
+
+
+def test_offline_verifier_cli(tmp_path):
+    import hashlib
+    import subprocess
+    import sys
+    from comparison_receipt import comparison_receipt
+
+    earlier, later = [(ROOT/'pancreas/results'/name).read_bytes()
+                      for name in ('earlier.zip', 'later.zip')]
+    report, _ = compare_uploads(earlier, later)
+    comparison = (json.dumps(report, indent=2, allow_nan=False) + '\n').encode()
+    receipt = comparison_receipt(report['markers'], hashlib.sha256(earlier).hexdigest(),
+                                 hashlib.sha256(later).hexdigest(), comparison)
+    for name, content in [('a.zip', earlier), ('b.zip', later), ('report.json', comparison)]:
+        (tmp_path/name).write_bytes(content)
+    receipt_path = tmp_path/'receipt.json'
+    receipt_path.write_text(json.dumps(receipt))
+    command = [sys.executable, '-I', '-S', str(ROOT/'verify_receipt.py'), 'receipt.json',
+               '--earlier', 'a.zip', '--later', 'b.zip', '--comparison', 'report.json', '--json']
+
+    def run():
+        result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
+        return result.returncode, json.loads(result.stdout)
+
+    code, result = run()
+    assert code == 0 and result['verified']
+    (tmp_path/'a.zip').write_bytes(later)
+    (tmp_path/'b.zip').unlink()
+    (tmp_path/'report.json').write_bytes(comparison.rstrip())
+    code, result = run()
+    assert code == 1 and not result['verified']
+    assert {key: value['status'] for key, value in result['files'].items()} == {
+        'earlier_zip': 'mismatch', 'later_zip': 'unreadable', 'comparison_json': 'mismatch'}
+    for invalid in [b'{', b'[]', b'{"receipt_version":true}', b'{"receipt_version":1}',
+                    json.dumps({**receipt, 'sha256': {**receipt['sha256'], 'earlier_zip': 'bad'}}).encode()]:
+        receipt_path.write_bytes(invalid)
+        code, result = run()
+        assert code == 2 and not result['verified'] and result['error']

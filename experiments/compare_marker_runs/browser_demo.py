@@ -68,6 +68,11 @@ def main():
             app.get_by_text('Download comparison receipt', exact=True).click()
         receipt_path = args.output / 'comparison-receipt.json'
         receipt_download.value.save_as(receipt_path)
+        with page.expect_download() as verifier_download:
+            app.get_by_text('Download offline verifier', exact=True).click()
+        verifier_path = args.output / 'verify_receipt.py'
+        verifier_download.value.save_as(verifier_path)
+        assert verifier_path.read_bytes() == (ROOT / 'verify_receipt.py').read_bytes()
         receipt = json.loads(receipt_path.read_text())
         assert receipt['sha256'] == {
             label: hashlib.sha256(path.read_bytes()).hexdigest()
