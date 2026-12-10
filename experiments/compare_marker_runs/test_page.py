@@ -87,6 +87,12 @@ def test_identical_and_no_shared_page(monkeypatch):
     assert not page.exception
     assert any('no shared clusters' in x.value for x in page.warning)
     assert not page.selectbox
+    assert any('2 of 2 cluster labels' in message.value for message in page.info)
+    coverage = page.table[-1].value.set_index('Cluster')
+    assert coverage.loc['B cells'].to_dict() == {
+        'Appears in': 'Earlier only', 'Earlier rows': 20, 'Later rows': 0}
+    assert coverage.loc['Other cluster'].to_dict() == {
+        'Appears in': 'Later only', 'Earlier rows': 0, 'Later rows': 20}
 
 
 def test_plain_language_evidence_matches_engine():
@@ -252,3 +258,25 @@ def test_rank_depth_cutoff_in_selected_cluster():
     assert not page.exception
     assert any('Shared genes at top 5: 3 of 5 (60.0%).' in msg.value for msg in page.markdown)
     assert any(button.label == 'Download rank-depth CSV' for button in page.get('download_button'))
+
+def test_receipt_counts_changed_genes_and_one_sided_clusters():
+    from comparison_receipt import comparison_receipt
+
+    rows = [
+        dict(cluster='C', rank_A=None, rank_B=1),
+        dict(cluster='A', rank_A=1, rank_B=2),
+        dict(cluster='B', rank_A=1, rank_B=None),
+        dict(cluster='A', rank_A=None, rank_B=1),
+        dict(cluster='A', rank_A=2, rank_B=None),
+    ]
+    receipt = comparison_receipt(rows, 'earlier', 'later', b'abc')
+    assert receipt['receipt_version'] == 1
+    assert receipt['sha256'] == {
+        'earlier_zip': 'earlier', 'later_zip': 'later',
+        'comparison_json': 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    }
+    assert receipt['cluster_coverage'] == [
+        dict(cluster='A', presence='both', earlier_rows=2, later_rows=2),
+        dict(cluster='B', presence='earlier_only', earlier_rows=1, later_rows=0),
+        dict(cluster='C', presence='later_only', earlier_rows=0, later_rows=1),
+    ]
