@@ -210,3 +210,45 @@ def test_gene_lookup_is_independent_of_selected_cluster():
     assert any('No matching gene identifier' in msg.value for msg in page.info)
     page.button[0].click().run()
     assert page.text_input(key='gene_query').value == ''
+
+
+@pytest.mark.parametrize('earlier,later', [
+    ('pancreas/results/earlier.zip', 'pancreas/results/later.zip'),
+    ('sample/A', 'extended/top_n/B'),
+    ('sample/A', 'sample/A'),
+])
+def test_rank_depth_against_exported_prefixes(earlier, later):
+    from compare import load
+    from upload import rank_depth_profile
+
+    left, right = (ROOT/earlier, ROOT/later)
+    frames = [load(path)['markers'] for path in (left, right)]
+    report = compare(left, right)
+    for cluster in set(frames[0].cluster) & set(frames[1].cluster):
+        lists = [frame[frame.cluster == cluster].sort_values('rank').gene.to_list()
+                 for frame in frames]
+        rows = [row for row in report['markers'] if row['cluster'] == cluster]
+        points = rank_depth_profile(rows)
+        assert len(points) == min(map(len, lists))
+        for k, point in enumerate(points, 1):
+            shared = len(set(lists[0][:k]) & set(lists[1][:k]))
+            assert point == dict(cutoff=k, shared_genes=shared, agreement=shared/k)
+
+
+@pytest.mark.parametrize('ranks', [[1, 1], [1, 3], [2]])
+def test_rank_depth_rejects_ambiguous_prefixes(ranks):
+    from upload import rank_depth_profile
+
+    rows = [dict(rank_A=rank, rank_B=i) for i, rank in enumerate(ranks, 1)]
+    with pytest.raises(ValueError, match='consecutive ranks'):
+        rank_depth_profile(rows)
+
+
+def test_rank_depth_cutoff_in_selected_cluster():
+    page = AppTest.from_file(ROOT/'streamlit_app.py').run()
+    page.button[0].click().run(timeout=30)
+    page.selectbox(key='shared_cluster').set_value('beta').run()
+    page.number_input[0].set_value(5).run()
+    assert not page.exception
+    assert any('Shared genes at top 5: 3 of 5 (60.0%).' in msg.value for msg in page.markdown)
+    assert any(button.label == 'Download rank-depth CSV' for button in page.get('download_button'))

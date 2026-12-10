@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import re
 import sys
 
 import pandas as pd
@@ -11,7 +12,7 @@ ROOT=Path(__file__).resolve().parent
 # Community Cloud and local launches need not share a working directory.
 sys.path.insert(0,str(ROOT.parents[1]))
 sys.path.insert(0,str(ROOT))
-from upload import BundleError,compare_uploads,dataset_notice,reason_label,cluster_overview
+from upload import BundleError,compare_uploads,dataset_notice,reason_label,cluster_overview,rank_depth_profile
 
 st.set_page_config(page_title='CellCoPilot · Compare exported runs',layout='wide')
 st.title('CellCoPilot · Compare exported runs')
@@ -118,6 +119,35 @@ else:
             st.info('No matching gene identifier appears in the exported shortlists for shared clusters.')
     cluster=st.selectbox('Shared cluster',shared,key='shared_cluster')
     rows=[r for r in report['markers'] if r['cluster']==cluster]
+    st.subheader('Agreement by rank cutoff')
+    st.caption('At each cutoff k, agreement is the number of genes in both top-k lists divided by k. The chart ends at the shorter exported list.')
+    try:
+        profile = rank_depth_profile(rows)
+    except ValueError as error:
+        st.info(str(error))
+    else:
+        depths = pd.DataFrame(profile)
+        st.vega_lite_chart(depths, {
+            'mark': {'type': 'line', 'point': len(profile) <= 50},
+            'encoding': {
+                'x': {'field': 'cutoff', 'type': 'quantitative', 'title': 'Rank cutoff (k)',
+                      'axis': {'tickMinStep': 1}},
+                'y': {'field': 'agreement', 'type': 'quantitative', 'title': 'Top-k agreement',
+                      'scale': {'domain': [0, 1]}, 'axis': {'format': '.0%'}},
+                'tooltip': [
+                    {'field': 'cutoff', 'type': 'quantitative', 'title': 'Cutoff'},
+                    {'field': 'shared_genes', 'type': 'quantitative', 'title': 'Shared genes'},
+                    {'field': 'agreement', 'type': 'quantitative', 'format': '.1%', 'title': 'Agreement'},
+                ],
+            },
+        })
+        cutoff = st.number_input('Inspect rank cutoff', min_value=1, max_value=len(profile),
+                                 value=min(10, len(profile)), step=1)
+        point = profile[cutoff - 1]
+        st.write(f"Shared genes at top {cutoff}: {point['shared_genes']} of {cutoff} ({point['agreement']:.1%}).")
+        cluster_slug = re.sub(r'[^a-zA-Z0-9_-]+', '_', cluster)[:80]
+        st.download_button('Download rank-depth CSV', depths.to_csv(index=False),
+                           file_name=f'rank-depth-{cluster_slug}.csv', mime='text/csv', on_click='ignore')
     counts={k:sum(r['change']==k for r in rows) for k in ['added','removed','reranked','unchanged']}
     st.header('Exported shortlist changes')
     st.table(pd.DataFrame([{'Added':counts['added'],'Removed':counts['removed'],'Reranked':counts['reranked'],'Unchanged':counts['unchanged']}]))

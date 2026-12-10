@@ -46,6 +46,16 @@ later rank of 12. The beta overview shows 11 genes in both exports out of 29
 distinct genes, giving **37.9% Jaccard overlap**. Reranking affects the rank
 comparison while preserving membership.
 
+Select **beta** under **Shared cluster** to compare the highest-ranked genes.
+Under **Agreement by rank cutoff**, the Muraro exports share 3 of their top 5
+genes, 7 of their top 10, and 11 of their top 20. Change **Inspect rank cutoff**
+to read the exact count, or use **Download rank-depth CSV** for every cutoff
+in the selected cluster. The CSV records the cutoff, shared gene count, and
+agreement as a fraction. The denominator is the cutoff k. The whole-list
+Jaccard score above uses the union of the two lists as its denominator.
+Only the common exported depth is available. Tied or skipped ranks make
+prefixes ambiguous, so the page explains when it cannot draw the curve.
+
 The overview distinguishes membership changes (added + removed) from all changed
 entries (also reranked); neither measures biological change. The JSON download
 contains all clusters; the selector only filters the view.
