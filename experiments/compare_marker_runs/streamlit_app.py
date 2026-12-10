@@ -12,7 +12,8 @@ ROOT=Path(__file__).resolve().parent
 # Community Cloud and local launches need not share a working directory.
 sys.path.insert(0,str(ROOT.parents[1]))
 sys.path.insert(0,str(ROOT))
-from upload import BundleError,compare_uploads,dataset_notice,reason_label,cluster_overview,rank_depth_profile
+from upload import BundleError,compare_uploads,dataset_notice,reason_label,cluster_overview
+from rank_depth import rank_depth_profile
 
 st.set_page_config(page_title='CellCoPilot · Compare exported runs',layout='wide')
 st.title('CellCoPilot · Compare exported runs')

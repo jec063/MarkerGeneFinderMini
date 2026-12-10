@@ -219,7 +219,7 @@ def test_gene_lookup_is_independent_of_selected_cluster():
 ])
 def test_rank_depth_against_exported_prefixes(earlier, later):
     from compare import load
-    from upload import rank_depth_profile
+    from rank_depth import rank_depth_profile
 
     left, right = (ROOT/earlier, ROOT/later)
     frames = [load(path)['markers'] for path in (left, right)]
@@ -237,7 +237,7 @@ def test_rank_depth_against_exported_prefixes(earlier, later):
 
 @pytest.mark.parametrize('ranks', [[1, 1], [1, 3], [2]])
 def test_rank_depth_rejects_ambiguous_prefixes(ranks):
-    from upload import rank_depth_profile
+    from rank_depth import rank_depth_profile
 
     rows = [dict(rank_A=rank, rank_B=i) for i, rank in enumerate(ranks, 1)]
     with pytest.raises(ValueError, match='consecutive ranks'):
