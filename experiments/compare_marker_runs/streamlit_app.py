@@ -20,7 +20,7 @@ st.caption('Experimental · read-only · no expression data upload, reanalysis, 
 
 
 def clear():
-    for key in ['comparison','shared_clusters','upload_pair','shared_cluster']:
+    for key in ['comparison','shared_clusters','upload_pair','shared_cluster','gene_query']:
         st.session_state.pop(key,None)
 
 
@@ -58,7 +58,9 @@ if st.session_state.get('upload_pair')!=pair:
     st.session_state['shared_clusters']=shared
     # Deleting a widget key alone can restore its previous frontend value.
     # Initialize the new comparison explicitly before rendering the selector.
-    if shared:st.session_state['shared_cluster']=shared[0]
+    if shared:
+        st.session_state['shared_cluster']=shared[0]
+        st.session_state['gene_query']=''
     st.session_state['upload_pair']=pair
 report=st.session_state['comparison']
 
@@ -89,14 +91,31 @@ shared=st.session_state['shared_clusters']
 if not shared:
     st.warning('These exported shortlists have no shared clusters. No cluster comparison can be shown.')
 else:
+    overview=cluster_overview(report,shared)
+    st.header('Changes across shared clusters')
+    st.table(pd.DataFrame(overview))
+    st.caption('Overlap (Jaccard) divides the number of genes exported in both runs by the number exported in either run. A rank change still counts as overlap.')
     if len(shared)>1:
-        overview=cluster_overview(report,shared)
-        st.header('Changes across shared clusters')
-        st.table(pd.DataFrame(overview))
         top=overview[0]['Changed entries']
         leaders=', '.join(r['Cluster'] for r in overview if r['Changed entries']==top)
         st.caption(f'Most changed by exported entries: {leaders} ({top}).')
         st.caption('Changed entries = added + removed + reranked; membership changes = added + removed. Neither measures biological change.')
+    query = st.text_input('Find a gene across shared clusters', key='gene_query',
+                          help='Enter the full exported gene identifier. Capitalization is ignored.').strip()
+    if query:
+        shared_set = set(shared)
+        identifier = query.casefold()
+        matches = [
+            {'Gene': row['gene'], 'Cluster': row['cluster'], 'Shortlist change': row['change'],
+             'Earlier rank': str(row['rank_A']) if row['rank_A'] is not None else 'Unavailable',
+             'Later rank': str(row['rank_B']) if row['rank_B'] is not None else 'Unavailable'}
+            for row in report['markers']
+            if row['cluster'] in shared_set and str(row['gene']).casefold() == identifier
+        ]
+        if matches:
+            st.dataframe(pd.DataFrame(matches), hide_index=True, width='stretch')
+        else:
+            st.info('No matching gene identifier appears in the exported shortlists for shared clusters.')
     cluster=st.selectbox('Shared cluster',shared,key='shared_cluster')
     rows=[r for r in report['markers'] if r['cluster']==cluster]
     counts={k:sum(r['change']==k for r in rows) for k in ['added','removed','reranked','unchanged']}

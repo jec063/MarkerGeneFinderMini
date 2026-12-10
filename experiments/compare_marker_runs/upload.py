@@ -99,13 +99,24 @@ def reason_label(row):
     return 'No shortlist change'
 
 
-def cluster_overview(report,shared):
-    """Summarize exported entries only; never interpret them as expression change."""
-    rows=[]
-    for cluster in shared:
-        markers=[r for r in report['markers'] if r['cluster']==cluster]
-        counts={k:sum(r['change']==k for r in markers) for k in ['added','removed','reranked']}
-        rows.append({'Cluster':cluster,'Added':counts['added'],'Removed':counts['removed'],
-            'Reranked':counts['reranked'],'Membership changes':counts['added']+counts['removed'],
-            'Changed entries':sum(counts.values())})
-    return sorted(rows,key=lambda r:(-r['Changed entries'],r['Cluster']))
+def cluster_overview(report, shared):
+    """Count each exported cluster/gene pair once across the two shortlists."""
+    counts = {cluster: dict(added=0, removed=0, reranked=0, unchanged=0)
+              for cluster in shared}
+    for marker in report['markers']:
+        cluster = marker['cluster']
+        if cluster in counts:
+            counts[cluster][marker['change']] += 1
+
+    rows = []
+    for cluster, changes in counts.items():
+        retained = changes['unchanged'] + changes['reranked']
+        union = sum(changes.values())
+        membership = changes['added'] + changes['removed']
+        rows.append({
+            'Cluster': cluster, 'Added': changes['added'], 'Removed': changes['removed'],
+            'Reranked': changes['reranked'], 'Membership changes': membership,
+            'Changed entries': membership + changes['reranked'],
+            'In both': retained, 'In either': union, 'Overlap': f'{retained / union:.1%}',
+        })
+    return sorted(rows, key=lambda row: (-row['Changed entries'], row['Cluster']))
