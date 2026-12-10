@@ -13,6 +13,7 @@ ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parents[1]))
 sys.path.insert(0,str(ROOT))
 from upload import BundleError,compare_uploads,dataset_notice,reason_label,cluster_overview
+from comparison_receipt import comparison_receipt
 from rank_depth import rank_depth_profile
 
 st.set_page_config(page_title='CellCoPilot · Compare exported runs',layout='wide')
@@ -88,6 +89,28 @@ elif not report['provenance_comparable']:
 else:st.caption('Recorded analysis contexts match. Only explanations supported by the comparison engine are shown.')
 with st.expander('All exported settings and provenance'):
     st.json(report['runs'])
+
+comparison_json = (json.dumps(report, indent=2, allow_nan=False) + '\n').encode('utf-8')
+receipt = comparison_receipt(report['markers'], pair[1], pair[2], comparison_json)
+coverage = receipt['cluster_coverage']
+one_sided = sum(row['presence'] != 'both' for row in coverage)
+with st.expander('Export coverage and file checksums', expanded=bool(one_sided)):
+    if one_sided:
+        st.info(f'{one_sided} of {len(coverage)} cluster labels appear in just one export. '
+                'Only labels present in both exports are available for rank comparison.')
+    st.caption('Counts are exported marker rows. A zero means the export has no marker rows for that label.')
+    if coverage:
+        frame = pd.DataFrame(coverage).rename(columns={
+            'cluster': 'Cluster', 'earlier_rows': 'Earlier rows', 'later_rows': 'Later rows',
+            'presence': 'Appears in',
+        })
+        frame['Appears in'] = frame['Appears in'].map({
+            'both': 'Both exports', 'earlier_only': 'Earlier only', 'later_only': 'Later only',
+        })
+        st.table(frame)
+    st.caption('The receipt records SHA-256 checksums for both ZIP files and the complete comparison JSON download.')
+    st.download_button('Download comparison receipt', json.dumps(receipt, indent=2) + '\n',
+                       file_name='comparison-receipt.json', mime='application/json', on_click='ignore')
 
 shared=st.session_state['shared_clusters']
 if not shared:
@@ -176,6 +199,6 @@ else:
                 'Explanation':row['explanation']})
         st.dataframe(pd.DataFrame(display),hide_index=True,width='stretch')
     st.caption('Detection/min_pct are fractions (0.10 = 10%). Missing ranks are unavailable, never zero. raw is a storage location; preprocessing depends on the file.')
-st.download_button('Download comparison JSON',json.dumps(report,indent=2,allow_nan=False)+'\n',
+st.download_button('Download comparison JSON',comparison_json,
                    file_name='comparison.json',mime='application/json',on_click='ignore')
 st.caption('The download contains the complete existing diff for all clusters; the selector only filters this view.')

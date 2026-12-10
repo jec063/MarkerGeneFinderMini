@@ -1,6 +1,7 @@
 """Verify sample/upload mode parity against the retained bundles in Chromium."""
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 
@@ -62,6 +63,22 @@ def main():
         assert points[4] == {'cutoff': '5', 'shared_genes': '3', 'agreement': '0.6'}
         assert points[-1] == {'cutoff': '20', 'shared_genes': '11', 'agreement': '0.55'}
         download('sample-beta')
+        app.get_by_text('Export coverage and file checksums', exact=True).click()
+        with page.expect_download() as receipt_download:
+            app.get_by_text('Download comparison receipt', exact=True).click()
+        receipt_path = args.output / 'comparison-receipt.json'
+        receipt_download.value.save_as(receipt_path)
+        receipt = json.loads(receipt_path.read_text())
+        assert receipt['sha256'] == {
+            label: hashlib.sha256(path.read_bytes()).hexdigest()
+            for label, path in [('earlier_zip', earlier), ('later_zip', later),
+                                ('comparison_json', args.output / 'sample-beta.json')]
+        }
+        assert receipt['cluster_coverage'] == [
+            dict(cluster=name, earlier_rows=20, later_rows=20, presence='both')
+            for name in ['alpha', 'beta', 'duct']
+        ]
+        checks.append({'receipt_checksums_and_cluster_counts_verified': True})
         app.get_by_role('heading',name='Added to exported shortlist',exact=True).scroll_into_view_if_needed()
         page.screenshot(path=str(args.output/'sample-beta.png'))
         select('duct')

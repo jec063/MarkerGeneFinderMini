@@ -60,6 +60,26 @@ The overview distinguishes membership changes (added + removed) from all changed
 entries (also reranked); neither measures biological change. The JSON download
 contains all clusters; the selector only filters the view.
 
+## Verify a comparison download
+
+Open **Export coverage and file checksums** to see the marker-row count for
+each cluster label in each export. When a label appears in only one file,
+the table opens automatically. Zero exported rows gives no information about
+how many cells of that type were in the source dataset.
+
+Choose **Download comparison receipt** and **Download comparison JSON**.
+From the directory containing the two original ZIPs and the downloaded files,
+run:
+
+```sh
+sha256sum earlier.zip later.zip comparison.json
+```
+
+Compare the three digests with `earlier_zip`, `later_zip`, and `comparison_json`
+in `comparison-receipt.json`, respectively. Substitute your actual ZIP filenames.
+The receipt covers the entire comparison and uses the ZIP bytes supplied to the
+demo. Repacking a ZIP can change its checksum even with identical marker rows.
+
 ## Review map and retained artifacts
 
 1. `compare.py`: existing export-only comparison and conservative explanation rules.
