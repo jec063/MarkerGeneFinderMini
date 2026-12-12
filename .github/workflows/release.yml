@@ -1,0 +1,80 @@
+name: Publish verified release
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full tested commit on main
+        required: true
+      version:
+        description: Package version without the v prefix
+        required: true
+      notes:
+        description: Release notes in Markdown
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release revision
+        env:
+          REVISION: ${{ inputs.commit }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git merge-base --is-ancestor "$REVISION" HEAD
+          git checkout --detach "$REVISION"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build and test distributions
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python -m pip install build -r requirements.txt
+          python -m build
+          python scripts/check_distribution.py dist/*.whl dist/*.tar.gz
+          python scripts/release_checksums.py dist
+          (cd dist && sha256sum --check SHA256SUMS)
+          pip install --force-reinstall --no-deps dist/*.whl
+          pip check
+          smoke=$(mktemp -d)
+          cp scripts/check_installed_wheel.py examples/migration.py app.py "$smoke/"
+          cp -R data "$smoke/data"
+          cd "$smoke"
+          test "$(marker-gene-finder --version)" = "marker-gene-finder $VERSION"
+          python check_installed_wheel.py --checkout "$GITHUB_WORKSPACE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+  publish:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+      - name: Publish verified files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.commit }}
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create "v$VERSION" *.whl *.tar.gz SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$REVISION" --latest \
+            --title "MarkerGeneFinderMini v$VERSION" --notes "$NOTES"
