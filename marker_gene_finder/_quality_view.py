@@ -1,7 +1,11 @@
 """Explore recorded quality metrics in the bundled PBMC3k example."""
+from hashlib import sha256
+
 import altair as alt
 import pandas as pd
 import streamlit as st
+
+from ._reports import quality_report
 
 
 def assess_quality(cells, min_genes, min_counts, max_mito_pct):
@@ -76,3 +80,5 @@ def show_quality(path):
                          "pbmc-cell-flags.csv", "text/csv")
     right.download_button("Download cluster review", summary.assign(**limits).to_csv(),
                           "pbmc-cluster-review.csv", "text/csv")
+    st.download_button("Download quality report", quality_report(summary, limits, sha256(path.read_bytes()).hexdigest()),
+                       "quality-report.html", "text/html")
