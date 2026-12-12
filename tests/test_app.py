@@ -166,3 +166,29 @@ def test_umap_explorer_filters_and_returns_to_finder():
     assert app.metric[1].value == f"{(subset.CD3D > 0).mean():.1%}"
     app.radio(key="workspace").set_value("Marker finder").run()
     assert app.info[0].value == "Upload a CSV or H5AD file to begin."
+
+
+def test_expression_panel_selection_and_metrics():
+    app = AppTest.from_file(APP_PATH, default_timeout=30).run()
+    app.radio(key="workspace").set_value("UMAP explorer").run()
+    app.multiselect[0].set_value(["B cells"])
+    app.multiselect[1].set_value(["MS4A1"])
+    app.radio[2].set_value("Detection rate").run()
+    assert not app.exception
+    assert any(title.value == "Heatmap · detection rate" for title in app.subheader)
+    assert any(item.label == "Download both plots as PDF" for item in app.get("download_button"))
+    app.multiselect[1].set_value([]).run()
+    assert not app.exception
+
+
+def test_expression_panel_preserves_order_and_zeros():
+    import pandas as pd
+    from marker_gene_finder._expression_panel import panel_data
+
+    cells = pd.DataFrame({"Cluster": ["B", "A", "B"], "X": [0, 0, 4], "Y": [0, 0, 0]})
+    result = panel_data(cells, ["Y", "X"])
+    assert list(result.gene) == ["Y", "X", "Y", "X"]
+    assert list(result.mean_expression) == [0, 0, 0, 2]
+    assert list(result.fraction_expressing) == [0, 0, 0, 0.5]
+    assert list(result.expressing_cells) == [0, 0, 0, 1]
+    assert list(result.cells) == [1, 1, 2, 2]
