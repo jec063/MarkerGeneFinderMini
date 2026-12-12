@@ -1,12 +1,67 @@
 # Marker Gene Finder Mini
 
-A small Python project for identifying candidate marker genes from clustered gene-expression data. This is the first working component of the broader CellCoPilot project.
+Find candidate marker genes in clustered expression data, explore human blood cells on an interactive map, and compare ranked gene lists. Marker Gene Finder Mini is the first working component of CellCoPilot.
+
+**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.0.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.0.0)
+
+[![PBMC3k UMAP explorer showing eight colored cell clusters, the MS4A1 expression distribution and a 12-gene heatmap](docs/images/umap.png)](https://cellcopilot-marker-finder.streamlit.app/)
+
+**Try the view above.** Open the app and select **UMAP explorer** under **Workspace**. Keep **MS4A1** selected and switch **Color cells by** to **Expression**. Choose **B cells** under **Clusters** to narrow the view from 2,638 cells to 342. The histogram and heatmap update with your selection.
+
+## Two more demos you can try without uploading data
+
+| [Find marker genes](https://cellcopilot-marker-finder.streamlit.app/) | [Compare exported runs](https://cellcopilot-compare-runs.streamlit.app/) |
+| --- | --- |
+| [![Cluster 0 marker chart with CD3D and CD3E bars](docs/images/markers.png)](docs/images/markers.png) | [![Muraro beta cluster agreement curve with seven shared genes at rank ten](docs/images/agreement.png)](docs/images/agreement.png) |
+| In **Marker finder**, check **Use example data** and click **Find marker genes**. Scroll to **Marker visualization** and choose cluster **0**. | In the comparison demo, click **Try sample comparison** and choose **beta** under **Shared cluster**. Set **Inspect rank cutoff** to **10**. |
+| Look for **CD3D** and **CD3E**. The bars show log2 fold change against all other cells. Download the results as CSV or save the analysis bundle. | The two lists share **7 of their top 10 genes**. Check **Show genes at this cutoff** to see their ranks in each run. |
+
+## Run locally
+
+For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.0.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.0.0.zip), extract it and start at the install step in the folder containing `app.py`.
+
+```bash
+git clone https://github.com/jec063/MarkerGeneFinderMini.git
+cd MarkerGeneFinderMini
+python -m pip install -r requirements.txt
+python -m marker_gene_finder --version
+python -m streamlit run app.py
+```
+
+Open the local URL printed by Streamlit. For v4.0.0, look for **Version 4.0.0** and the **Marker finder** and **UMAP explorer** options.
+
+<details>
+<summary>Seeing an older version or missing the workspace selector?</summary>
+
+Streamlit runs the local copy of `app.py`. Stop the server with Ctrl+C and check `git status` in your project folder. If you have local changes, save them before switching branches or use the fresh ZIP above. To update a clean Git checkout, run
+
+```bash
+git switch main
+git pull --ff-only origin main
+python -m pip install -r requirements.txt
+python -m marker_gene_finder --version
+python -m streamlit run app.py
+```
+
+</details>
+
+### Try the same example from the command line
+
+```bash
+python -m marker_gene_finder analyze data/example_expression.csv markers.csv
+```
+
+Expect eight rows across four clusters in `markers.csv`. Compare the first two rows with the cluster 0 chart above.
+
+## Reference
+
+[Input formats](#input) · [Analysis engines](#analysis-engines) · [Method](#method) · [Installation](#installation) · [Python API](#public-api-and-cli) · [CLI workflows](#command-line-workflows) · [Web interface](#web-interface) · [Analysis bundles](#download-an-analysis-bundle) · [Tests](#test)
 
 Current application version: **4.0.0**. The version is shown in the web
 interface, available from the CLI with `--version`, and recorded in new
 analysis-settings exports and reproducibility bundles.
 
-**Live app:** [Launch the CellCoPilot Marker Gene Finder](https://cellcopilot-marker-finder.streamlit.app/)
+### UMAP data and downloads
 
 Choose **UMAP explorer** in the live app to explore 2,638 human blood cells
 across eight clusters. Select a gene, switch to **Expression**, and filter
@@ -20,7 +75,9 @@ supplies the existing UMAP coordinates, Louvain labels and values from
 Rebuild the panel with `python scripts/extract_pbmc_umap.py /path/to/pbmc3k.h5ad`.
 The script checks the source SHA-256 before writing the CSV.
 
-**Experimental comparison demo:** [Compare exported marker runs](https://cellcopilot-compare-runs.streamlit.app/) using the Muraro sample, three PBMC3k scenarios, or two uploaded bundles. Compare PBMC ranks side by side and filter genes by the number of exports they appear in. See how much each cluster’s shortlists overlap and look up a gene’s earlier and later ranks across shared clusters. Explore how agreement changes from the top gene to the full common ranking depth, inspect the genes behind each cutoff, and download the results. Check which clusters appear in each export and download a receipt and an offline Python verifier to check both ZIPs and the comparison JSON. [Launch and verification instructions](experiments/compare_marker_runs/DEPLOYMENT.md).
+### Experimental comparison demo
+
+[Compare exported marker runs](https://cellcopilot-compare-runs.streamlit.app/) using the Muraro sample, three PBMC3k scenarios, or two uploaded bundles. Compare PBMC ranks side by side and filter genes by the number of exports they appear in. See how much each cluster’s shortlists overlap and look up a gene’s earlier and later ranks across shared clusters. Explore how agreement changes from the top gene to the full common ranking depth, inspect the genes behind each cutoff, and download the results. Check which clusters appear in each export and download a receipt and an offline Python verifier to check both ZIPs and the comparison JSON. [Launch and verification instructions](experiments/compare_marker_runs/DEPLOYMENT.md).
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.
 
@@ -34,6 +91,9 @@ Use the source archive for the Streamlit app and its bundled data.
 The wheel provides the Python package and CLI.
 
 ## v3 release history
+
+<details>
+<summary>Earlier releases, migration guide and validation records</summary>
 
 v3.0.2 warns before analysis when the selected H5AD expression matrix contains
 negative values. Scaling or centering can produce negatives; `.raw` is a
@@ -69,6 +129,8 @@ This protects destinations from partial writes but is not a batch transaction
 or a power-loss guarantee. Native and Scanpy progress callbacks preserve cluster
 order and caller-thread execution. The [v2.8 validation record](benchmarks/README.md)
 retains the independent engine fixtures and numerical tolerances.
+
+</details>
 
 ## Input
 
