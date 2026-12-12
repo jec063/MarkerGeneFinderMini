@@ -28,6 +28,8 @@ def main():
     assert not app.exception, app.exception
     app.radio(key="workspace").set_value("UMAP explorer").run()
     assert not app.exception and app.metric[0].value == "2,638"
+    app.radio(key="workspace").set_value("Data quality").run()
+    assert not app.exception and app.metric[1].value == "253"
     app.radio(key="workspace").set_value("Marker finder").run()
     app.checkbox(key="use_example_data").check().run()
     next(button for button in app.button if button.label == "Find marker genes").click().run()

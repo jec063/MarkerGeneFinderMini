@@ -2,11 +2,30 @@
 
 Find candidate marker genes in clustered expression data, explore human blood cells on an interactive map, and compare ranked gene lists. Marker Gene Finder Mini is the first working component of CellCoPilot.
 
-**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.1.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.1.0)
+**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.2.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.2.0)
 
 [![PBMC3k UMAP explorer showing eight colored cell clusters, the MS4A1 expression distribution and a 12-gene heatmap](docs/images/umap.png)](https://cellcopilot-marker-finder.streamlit.app/)
 
 **Try the view above.** Open the app and select **UMAP explorer** under **Workspace**. Keep **MS4A1** selected and switch **Color cells by** to **Expression**. Choose **B cells** under **Clusters** to narrow the view from 2,638 cells to 342. The histogram and heatmap update with your selection.
+
+## Preview data quality
+
+Choose **Data quality** in the [live app](https://cellcopilot-marker-finder.streamlit.app/).
+Adjust minimum detected genes, minimum total counts and maximum mitochondrial
+share. The scatter plot highlights flagged cells in orange. The bar chart
+shows how the same thresholds affect each cluster.
+
+[![PBMC3k quality dashboard showing 253 flagged cells and the flagged share within each cluster](docs/images/data-quality.png)](docs/images/data-quality.png)
+
+The example limits of 500 genes, 1,000 counts and 4% mitochondrial share flag
+253 of 2,638 cells (9.6%). A cell at a limit passes that rule. A cell that
+crosses multiple limits contributes once to the total and once per applicable
+rule in the breakdown. These illustrative settings apply only to the preview.
+
+Download **cell flags** or the **cluster review** to save the active limits
+alongside the results. The dashboard uses the bundled PBMC3k observation
+fields `n_genes`, `n_counts`, `percent_mito` (a fraction) and `louvain`.
+The extraction script below rebuilds both sample CSVs from the pinned H5AD.
 
 ## Compare expression across clusters
 
@@ -32,7 +51,7 @@ selected rows as CSV or both plots together as a vector PDF.
 
 ## Run locally
 
-For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.1.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.1.0.zip), extract it and start at the install step in the folder containing `app.py`.
+For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.2.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.2.0.zip), extract it and start at the install step in the folder containing `app.py`.
 
 ```bash
 git clone https://github.com/jec063/MarkerGeneFinderMini.git
@@ -42,7 +61,7 @@ python -m marker_gene_finder --version
 python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. For v4.1.0, look for **Version 4.1.0** and the **Marker finder** and **UMAP explorer** options.
+Open the local URL printed by Streamlit. For v4.2.0, look for **Version 4.2.0** and the **Marker finder**, **UMAP explorer** and **Data quality** options.
 
 <details>
 <summary>Seeing an older version or missing the workspace selector?</summary>
@@ -71,7 +90,7 @@ Expect eight rows across four clusters in `markers.csv`. Compare the first two r
 
 [Input formats](#input) · [Analysis engines](#analysis-engines) · [Method](#method) · [Installation](#installation) · [Python API](#public-api-and-cli) · [CLI workflows](#command-line-workflows) · [Web interface](#web-interface) · [Analysis bundles](#download-an-analysis-bundle) · [Tests](#test)
 
-Current application version: **4.1.0**. The version is shown in the web
+Current application version: **4.2.0**. The version is shown in the web
 interface, available from the CLI with `--version`, and recorded in new
 analysis-settings exports and reproducibility bundles.
 
@@ -95,9 +114,10 @@ The script checks the source SHA-256 before writing the CSV.
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.
 
-## v4.1.0 stable release
+## v4.2.0 stable release
 
-Version 4.1 adds linked expression dot plots and heatmaps to the main Streamlit app.
+Version 4.2 adds a PBMC3k quality dashboard and downloadable cell and cluster reports.
+Version 4.1 added linked expression dot plots and heatmaps to the main Streamlit app.
 The separate comparison demo supports cross-run rank inspection, PBMC
 scenarios and offline receipt verification. The Python API, CLI,
 statistical defaults and saved-file schemas remain compatible with v3.

@@ -1,4 +1,4 @@
-"""Regenerate the explorer CSV from the pinned CELLxGENE PBMC3k example."""
+"""Regenerate the explorer and quality CSVs from the pinned CELLxGENE PBMC3k example."""
 import hashlib
 from pathlib import Path
 import sys
@@ -17,8 +17,14 @@ def extract(path):
     cells = pd.DataFrame(data.obsm["X_umap"], columns=["UMAP1", "UMAP2"])
     cells["Cluster"] = data.obs["louvain"].to_numpy()
     cells[GENES] = data.raw[:, GENES].X.toarray()
-    return cells
+    quality = data.obs[["louvain", "n_genes", "n_counts", "percent_mito"]].copy()
+    quality.columns = ["cluster", "genes", "counts", "mito_fraction"]
+    quality.index.name = "cell"
+    return cells, quality
 
 
 if __name__ == "__main__":
-    extract(Path(sys.argv[1])).to_csv(Path(__file__).resolve().parents[1] / "data/pbmc_umap.csv", index=False)
+    cells, quality = extract(Path(sys.argv[1]))
+    directory = Path(__file__).resolve().parents[1] / "data"
+    cells.to_csv(directory / "pbmc_umap.csv", index=False)
+    quality.to_csv(directory / "pbmc_quality.csv")

@@ -192,3 +192,36 @@ def test_expression_panel_preserves_order_and_zeros():
     assert list(result.fraction_expressing) == [0, 0, 0, 0.5]
     assert list(result.expressing_cells) == [0, 0, 0, 1]
     assert list(result.cells) == [1, 1, 2, 2]
+
+
+def test_quality_overlap_and_inclusive_limits():
+    import pandas as pd
+    from marker_gene_finder._quality_view import assess_quality
+
+    cells = pd.DataFrame({
+        "cell": ["a", "b", "c"], "cluster": ["X", "X", "Y"],
+        "genes": [500, 300, 600], "counts": [1000, 900, 1200],
+        "mito_fraction": [0.04, 0.05, 0.01],
+    })
+    result, summary = assess_quality(cells, 500, 1000, 4.0)
+    assert result.flagged.tolist() == [False, True, False]
+    assert summary.loc["X"].to_dict() == {
+        "cells": 2, "flagged": 1, "low_genes": 1, "low_counts": 1,
+        "high_mito": 1, "flagged_fraction": 0.5,
+    }
+    assert summary.loc["Y", "flagged"] == 0
+
+
+def test_quality_workspace_extremes():
+    app = AppTest.from_file(APP_PATH, default_timeout=30).run()
+    app.radio(key="workspace").set_value("Data quality").run()
+    assert not app.exception
+    assert [metric.value for metric in app.metric] == ["2,638", "253", "2,385", "9.6%"]
+    app.slider[0].set_value(2500).run()
+    assert app.metric[3].value == "100.0%"
+    app.slider[0].set_value(0)
+    app.slider[1].set_value(0)
+    app.slider[2].set_value(5.0).run()
+    assert app.metric[1].value == "0"
+    app.radio(key="workspace").set_value("Marker finder").run()
+    assert not app.slider and not app.exception
