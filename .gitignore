@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Opt-in local Studio project library and SQLite sidecar files
+studio.sqlite3*

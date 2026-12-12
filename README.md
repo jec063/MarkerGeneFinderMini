@@ -1,8 +1,27 @@
-# Marker Gene Finder Mini
+# CellCoPilot Studio · Marker Gene Finder Mini
 
 Find candidate marker genes in clustered expression data, explore human blood cells on an interactive map, and compare ranked gene lists. Marker Gene Finder Mini is the first working component of CellCoPilot.
 
-**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.8.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.8.0)
+**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v5.0.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v5.0.0)
+
+[![CellCoPilot Studio home with a preview of the bundled PBMC3k map and shortcuts to each workspace](docs/images/studio.png)](https://cellcopilot-marker-finder.streamlit.app/)
+
+## Try Studio in a minute
+
+1. Open **Home** → **Load example data**. Click **Find marker genes**, then **Save snapshot** under the results.
+2. Choose **Home** → **Resume project**. In **Projects**, download the project JSON before closing the session.
+3. For a visual tour, select **UMAP explorer** or **Data quality** in the sidebar. On a phone, use the top-left chevron to open the sidebar.
+
+Save a snapshot before switching workspaces. Unsaved results and file selections close when you leave the finder. Studio follows your light or dark theme on recent Streamlit releases. You can also select **Settings** → **Theme** in the Streamlit menu.
+
+<details>
+<summary>Preview dark mode</summary>
+
+![Studio home in dark mode](docs/images/studio-dark.png)
+
+</details>
+
+**Upgrading from v4?** The app now opens on Home. Choose **Marker finder** in the sidebar for the previous starting screen. Existing project JSON files still open. For a private installation, [set up a local library](#private-local-library) to keep revisions across restarts.
 
 ## Review a project timeline
 
@@ -38,7 +57,7 @@ The first command checks the archive checksum, snapshot structure and CSV row co
 
 **What travels with the file?** A project contains named snapshots, UTC times, result CSVs, source filenames, settings, versions and SHA-256 fingerprints. The original input file stays separate. Keep it to rerun the analysis. A matching archive checksum checks for accidental changes and cannot prove authorship. Open trusted files only and review the contents before sharing.
 
-Projects live in the current Streamlit session. Keep up to five open, with up to 20 snapshots and 16 MiB per project. Use a different name to open a second copy. Comparisons use exact input and CSV bytes, so a formatting change can also change a fingerprint.
+By default, projects live in the current Streamlit session. Keep up to five open, with up to 20 snapshots and 16 MiB per project. Use a different name to open a second copy. Comparisons use exact input and CSV bytes, so a formatting change can also change a fingerprint.
 
 ## Build an offline dashboard
 
@@ -145,7 +164,7 @@ selected rows as CSV or both plots together as a vector PDF.
 
 ## Run locally
 
-For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.8.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.8.0.zip), extract it and start at the install step in the folder containing `app.py`.
+For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v5.0.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v5.0.0.zip), extract it and start at the install step in the folder containing `app.py`.
 
 ```bash
 git clone https://github.com/jec063/MarkerGeneFinderMini.git
@@ -155,7 +174,7 @@ python -m marker_gene_finder --version
 python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. For v4.8.0, look for **Version 4.8.0** and the **Marker finder**, **UMAP explorer**, **Data quality** and **Projects** options.
+Open the local URL printed by Streamlit. For v5.0.0, look for **Version 5.0.0** and the **Marker finder**, **UMAP explorer**, **Data quality** and **Projects** options.
 
 <details>
 <summary>Seeing an older version or missing the workspace selector?</summary>
@@ -184,7 +203,7 @@ Expect eight rows across four clusters in `markers.csv`. Compare the first two r
 
 [Input formats](#input) · [Analysis engines](#analysis-engines) · [Method](#method) · [Installation](#installation) · [Python API](#public-api-and-cli) · [CLI workflows](#command-line-workflows) · [Web interface](#web-interface) · [Analysis bundles](#download-an-analysis-bundle) · [Tests](#test)
 
-Current application version: **4.8.0**. The version is shown in the web
+Current application version: **5.0.0**. The version is shown in the web
 interface, available from the CLI with `--version`, and recorded in new
 analysis-settings exports and reproducibility bundles.
 
@@ -214,9 +233,33 @@ The script checks the source SHA-256 before writing the CSV.
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.
 
-## v4.8.0 stable release
+## Private local library
 
-Version 4.8 adds a project timeline, searchable notes, offline comparison reports and a standalone verifier.
+The public app keeps projects in the current session. For a **private, single-user installation**, you can also keep revisions in SQLite. From the repository folder, after installing the dependencies, start Streamlit with a directory outside the checkout.
+
+**macOS or Linux**
+
+```bash
+CELLCOPILOT_LIBRARY="$HOME/CellCoPilotLibrary" python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+**Windows PowerShell**
+
+```powershell
+$env:CELLCOPILOT_LIBRARY = Join-Path $HOME "CellCoPilotLibrary"
+python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+- In **Projects**, click **Save local revision**. Identical saves reuse the same revision. Editing a note or adding a snapshot and saving creates another revision.
+- Start Studio with the same folder, open **Projects** → **Local library**, choose a revision and click **Restore revision**. Use a copy name if the project is already open.
+- Changes stay in the session until you save again. You can still download JSON for a portable backup.
+
+The folder contains an unencrypted `studio.sqlite3` database. It stores project archives with filenames, results and settings. Keep the original input files separately. Anyone who can access this Streamlit server can open the same library. Leave `CELLCOPILOT_LIBRARY` unset on shared or hosted servers.
+
+## v5.0.0 stable release
+
+Version 5.0 introduces Studio Home, sidebar navigation, light and dark themes and optional local project revisions.
+Version 4.8 added a project timeline, searchable notes, offline comparison reports and a standalone verifier.
 Version 4.7 added named projects, snapshot history, file fingerprints and downloadable project archives.
 Version 4.6 added customizable dashboards with offline slides, printable reports and saved layouts.
 Version 4.5 added paired UMAPs with synchronized filters, four palettes, PDF export and reusable JSON settings.

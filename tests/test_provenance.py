@@ -75,6 +75,7 @@ def test_cli_rejects_colliding_paths_before_analysis(tmp_path):
 
 def test_web_and_api_effective_settings_agree():
     app = AppTest.from_file(ROOT / "app.py").run()
+    app.radio(key="workspace").set_value("Marker finder").run()
     app.checkbox(key="use_example_data").check().run()
     next(button for button in app.button if button.label == "Find marker genes").click().run(timeout=30)
     assert not app.exception

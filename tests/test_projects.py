@@ -64,6 +64,7 @@ def test_limits():
 def test_session_and_failed_import(monkeypatch):
     app = AppTest.from_file(Path(__file__).resolve().parents[1] / "app.py", default_timeout=45)
     app.run()
+    app.radio(key="workspace").set_value("Marker finder").run()
     app.checkbox(key="use_example_data").check().run()
     def click(label):
         next(b for b in app.button if b.label == label).click().run()

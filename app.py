@@ -35,20 +35,25 @@ from marker_gene_finder.settings import (
     build_settings_document,
     load_analysis_profile_upload,
 )
-from marker_gene_finder.version import APP_VERSION
 from marker_gene_finder._reports import marker_report
+from marker_gene_finder._studio import home, navigation
 from time import perf_counter
 
 
 st.set_page_config(
-    page_title="CellCoPilot Marker Finder",
+    page_title="CellCoPilot Studio",
     page_icon="🧬",
     layout="wide",
 )
 
-st.title("🧬 CellCoPilot Marker Gene Finder")
-st.caption(f"Version {APP_VERSION}")
-workspace = st.radio("Workspace", ["Marker finder", "UMAP explorer", "Data quality", "Projects"], horizontal=True, key="workspace")
+workspace = navigation()
+if workspace == "Home":
+    home(Path(__file__).resolve().parent / "data")
+    st.stop()
+
+if workspace == "Marker finder":
+    st.title("CellCoPilot Marker Gene Finder")
+
 if workspace == "Projects":
     from marker_gene_finder._project_view import show_projects
 
