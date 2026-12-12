@@ -79,3 +79,7 @@ def test_uploaded_workspace(sample, tmp_path, monkeypatch):
     assert app.metric[0].value == "2"
     assert app.metric[1].value == "100.0%"
     assert "raw.X" in app.text[0].value
+    app.toggle[0].set_value(True).run()
+    assert not app.exception and not app.error
+    assert app.metric[0].value == "100.0% above zero"
+    assert app.metric[1].value == "50.0% above zero"

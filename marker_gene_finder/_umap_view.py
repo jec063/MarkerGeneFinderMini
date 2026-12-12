@@ -10,6 +10,7 @@ import streamlit as st
 
 from ._expression_panel import show_expression_panel
 from ._umap_upload import uploaded_panel
+from ._paired_maps import show_pair
 
 
 COLORS = ["#0369a1", "#d97706", "#0d9488", "#8055ca", "#be185d", "#7c8b22", "#475569", "#dc5043"]
@@ -56,6 +57,9 @@ def show_explorer(path):
         st.text(f"{upload.name} · {len(data):,} cells · {column} · {source}")
     genes = list(data.columns[3:])
     clusters = sorted(data.Cluster.unique())
+    if len(genes) >= 2 and st.toggle("Compare two genes", help="Show both maps with matching axes and a shared color scale."):
+        show_pair(data, genes, clusters, dataset, source, prefix)
+        return
     colors = COLORS if len(clusters) <= len(COLORS) else [to_hex(c) for c in colormaps["tab20"].colors]
     palette = dict(zip(clusters, colors))
     controls, plot, summary = st.columns([1, 2.3, 1.5])
