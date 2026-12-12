@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import sys
+import zipfile
 
 import pandas as pd
 import streamlit as st
@@ -15,6 +16,7 @@ sys.path.insert(0,str(ROOT))
 from upload import BundleError,compare_uploads,dataset_notice,reason_label,cluster_overview
 from comparison_receipt import comparison_receipt
 from cutoff_membership import cutoff_membership
+from pbmc_matrix import BASELINE, SCENARIOS, rank_matrix
 from rank_depth import rank_depth_profile
 
 st.set_page_config(page_title='CellCoPilot · Compare exported runs',layout='wide')
@@ -41,16 +43,11 @@ if mode in ('Muraro sample', 'PBMC scenarios'):
         st.info('Muraro pancreas sample: alpha, beta and duct versus the rest. Both runs use the same log1p_cp10k layer and Scanpy; min_pct changes from 0.10 to 0.25.')
         paths = ('pancreas/results/earlier.zip', 'pancreas/results/later.zip')
     else:
-        scenarios = {
-            'Raise minimum detection': 'sample/B.zip',
-            'Shorten the shortlist': 'extended/top_n/B.zip',
-            'Change both settings': 'extended/combined/B.zip',
-        }
-        scenario = st.selectbox('PBMC scenario', list(scenarios), key='pbmc_scenario', on_change=clear)
+        scenario = st.selectbox('PBMC scenario', list(SCENARIOS), key='pbmc_scenario', on_change=clear)
         st.caption('All three scenarios start with the same PBMC3k B-cell export '
                    '(minimum detection 5%, top 20). The later export raises minimum '
                    'detection to 10%, shortens the list to 10 genes, or does both.')
-        paths = ('extended/A.zip', scenarios[scenario])
+        paths = (BASELINE, SCENARIOS[scenario])
     try:
         a, b = [(ROOT / path).read_bytes() for path in paths]
     except OSError:
@@ -80,6 +77,24 @@ if st.session_state.get('upload_pair')!=pair:
         st.session_state['gene_query']=''
     st.session_state['upload_pair']=pair
 report=st.session_state['comparison']
+
+if mode == 'PBMC scenarios':
+    with st.expander('Compare ranks across all four PBMC exports'):
+        try:
+            matrix = rank_matrix(ROOT)
+        except (OSError, ValueError, KeyError, AssertionError, zipfile.BadZipFile):
+            st.warning('The four-export table is unavailable. The selected comparison is shown below.')
+        else:
+            count = len(SCENARIOS) + 1
+            common = (matrix['Exports'] == count).sum()
+            st.write(f'{common} of {len(matrix)} genes appear in all four B-cell exports.')
+            minimum = st.slider('Minimum number of exports containing a gene', 1, count, 1)
+            visible = matrix[matrix['Exports'] >= minimum].reset_index().rename(columns={'gene': 'Gene'})
+            st.caption(f'Showing {len(visible)} genes. Each scenario column gives the exported rank. '
+                       'A blank CSV cell means the gene has no row in that export.')
+            st.dataframe(visible, hide_index=True, width='stretch')
+            st.download_button('Download filtered PBMC ranks', visible.to_csv(index=False),
+                               file_name=f'pbmc-ranks-min-{minimum}.csv', mime='text/csv', on_click='ignore')
 
 # Changes precede shortlist counts; avoid A/B jargon in the visible headings.
 st.header('Changed settings')

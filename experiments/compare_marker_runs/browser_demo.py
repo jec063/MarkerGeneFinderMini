@@ -125,6 +125,20 @@ def main():
         download('sample-after-invalid-upload')
         app.get_by_text('PBMC scenarios', exact=True).click()
         wait_counts(app, [7, 7, 12, 1])
+        app.get_by_text('Compare ranks across all four PBMC exports', exact=True).click()
+        expect(app.get_by_text('6 of 27 genes appear in all four B-cell exports.', exact=True)).to_be_visible()
+        app.get_by_role('slider').first.press('End')
+        expect(app.get_by_text('Showing 6 genes.', exact=False)).to_be_visible(timeout=15000)
+        expect(app.get_by_text('Download filtered PBMC ranks', exact=True)).to_have_count(1)
+        with page.expect_download() as matrix_download:
+            app.get_by_text('Download filtered PBMC ranks', exact=True).click()
+        matrix_path = args.output / 'pbmc-ranks.csv'
+        matrix_download.value.save_as(matrix_path)
+        with matrix_path.open(newline='') as source:
+            genes = list(csv.DictReader(source))
+        assert len(genes) == 6
+        assert {row['Gene'] for row in genes} == {'AC079767.4', 'VPREB3', 'LINC00926', 'CD79A', 'TCL1A', 'FCER2'}
+        checks.append({'filtered_pbmc_ranks_verified': True})
         for scenario, counts in [('Shorten the shortlist', [0, 10, 0, 10]),
                                  ('Change both settings', [0, 10, 9, 1])]:
             app.get_by_role('combobox', name='PBMC scenario', exact=True).click()

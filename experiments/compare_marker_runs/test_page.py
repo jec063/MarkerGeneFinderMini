@@ -394,3 +394,32 @@ def test_pbmc_scenarios_use_selected_exports_and_reset_views():
     page.button[0].click().run()
     assert page.selectbox(key='shared_cluster').value == 'alpha'
     assert page.text_input(key='gene_query').value == ''
+
+
+def test_pbmc_rank_matrix_and_filter():
+    import csv
+
+    originals = {}
+    for label, path in [('Baseline', 'extended/A.zip'),
+                        ('Raise minimum detection', 'sample/B.zip'),
+                        ('Shorten the shortlist', 'extended/top_n/B.zip'),
+                        ('Change both settings', 'extended/combined/B.zip')]:
+        with zipfile.ZipFile(ROOT/path) as archive:
+            rows = csv.DictReader(io.StringIO(archive.read('marker_gene_results.csv').decode()))
+            originals[label] = {row['gene']: int(row['rank']) for row in rows}
+
+    page = AppTest.from_file(ROOT/'streamlit_app.py').run()
+    page.radio(key='input_mode').set_value('PBMC scenarios').run(timeout=30)
+    genes = set().union(*originals.values())
+    for minimum in range(1, 5):
+        page.slider[0].set_value(minimum).run()
+        assert not page.exception
+        matrix = page.dataframe[0].value.set_index('Gene')
+        expected = {gene: sum(gene in ranks for ranks in originals.values()) for gene in genes}
+        assert matrix.Exports.to_dict() == {g: n for g, n in expected.items() if n >= minimum}
+        for label, ranks in originals.items():
+            assert matrix[label].dropna().to_dict() == {
+                gene: ranks[gene] for gene in matrix.index if gene in ranks}
+    page.radio(key='input_mode').set_value('Muraro sample').run()
+    assert not page.slider
+    assert all(button.label != 'Download filtered PBMC ranks' for button in page.get('download_button'))
