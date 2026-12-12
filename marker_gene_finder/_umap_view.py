@@ -6,6 +6,8 @@ from matplotlib.figure import Figure
 import pandas as pd
 import streamlit as st
 
+from ._expression_panel import show_expression_panel
+
 
 COLORS = ["#0369a1", "#d97706", "#0d9488", "#8055ca", "#be185d", "#7c8b22", "#475569", "#dc5043"]
 
@@ -80,3 +82,5 @@ def show_explorer(path):
         )
         st.altair_chart(heatmap, use_container_width=True)
         st.download_button("Download cluster means", means.to_csv(), "pbmc-cluster-means.csv", "text/csv")
+
+    show_expression_panel(cells, genes)
