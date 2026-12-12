@@ -1,4 +1,4 @@
-"""Linked PBMC expression views for the UMAP workspace."""
+"""Linked expression views for the UMAP workspace."""
 from io import BytesIO
 
 import altair as alt
@@ -16,7 +16,7 @@ def panel_data(cells, genes):
     return summary
 
 
-def panel_pdf(summary, genes, detection):
+def panel_pdf(summary, genes, detection, origin):
     clusters = list(summary.cluster.unique())
     means = summary.mean_expression.to_numpy().reshape(len(clusters), len(genes))
     fractions = summary.fraction_expressing.to_numpy().reshape(means.shape)
@@ -26,7 +26,7 @@ def panel_pdf(summary, genes, detection):
     y, x = np.indices(means.shape)
     points = dots.scatter(x, y, s=280 * fractions, c=means, cmap="viridis", vmin=0, vmax=maximum)
     figure.colorbar(points, ax=dots, label="Mean expression")
-    dots.set_title("PBMC3k · Dot area shows the fraction above zero")
+    dots.set_title("Dot area shows the fraction above zero")
     for fraction in (0.1, 0.5, 1):
         dots.scatter([], [], s=280 * fraction, color="#475569", label=f"{fraction:.0%}")
     dots.legend(loc="lower center", bbox_to_anchor=(0.5, 1.13), ncol=3, frameon=False)
@@ -38,16 +38,16 @@ def panel_pdf(summary, genes, detection):
         axis.set_xticks(range(len(genes)), genes)
         axis.set_yticks(range(len(clusters)), clusters)
         axis.set(xlim=(-0.5, len(genes) - 0.5), ylim=(len(clusters) - 0.5, -0.5))
-    figure.supxlabel("CELLxGENE PBMC3k · raw.X", fontsize=9)
+    figure.supxlabel(origin, fontsize=9)
     output = BytesIO()
     figure.savefig(output, format="pdf")
     return output.getvalue()
 
 
-def show_expression_panel(cells, genes):
+def show_expression_panel(cells, genes, prefix, origin):
     st.header("Expression across clusters")
     gene_control, metric_control = st.columns([2, 1])
-    selected = gene_control.multiselect("Genes to compare", genes, placeholder="All 12 genes") or genes
+    selected = gene_control.multiselect("Genes to compare", genes, placeholder=f"All {len(genes)} genes") or genes
     metric = metric_control.radio("Heatmap color", ["Mean expression", "Detection rate"], horizontal=True)
     detection = metric == "Detection rate"
     summary = panel_data(cells, selected)
@@ -78,6 +78,6 @@ def show_expression_panel(cells, genes):
     st.altair_chart(heat, use_container_width=True, theme=None)
     csv, pdf = st.columns(2)
     csv.download_button("Download expression data", summary.to_csv(index=False),
-                        "pbmc-expression.csv", "text/csv")
-    pdf.download_button("Download both plots as PDF", panel_pdf(summary, selected, detection),
-                        "pbmc-expression.pdf", "application/pdf")
+                        f"{prefix}-expression.csv", "text/csv")
+    pdf.download_button("Download both plots as PDF", panel_pdf(summary, selected, detection, origin),
+                        f"{prefix}-expression.pdf", "application/pdf")

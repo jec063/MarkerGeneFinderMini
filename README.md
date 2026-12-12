@@ -2,11 +2,26 @@
 
 Find candidate marker genes in clustered expression data, explore human blood cells on an interactive map, and compare ranked gene lists. Marker Gene Finder Mini is the first working component of CellCoPilot.
 
-**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.3.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.3.0)
+**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.4.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.4.0)
 
 [![PBMC3k UMAP explorer showing eight colored cell clusters, the MS4A1 expression distribution and a 12-gene heatmap](docs/images/umap.png)](https://cellcopilot-marker-finder.streamlit.app/)
 
 **Try the view above.** Open the app and select **UMAP explorer** under **Workspace**. Keep **MS4A1** selected and switch **Color cells by** to **Expression**. Choose **B cells** under **Clusters** to narrow the view from 2,638 cells to 342. The histogram and heatmap update with your selection.
+
+## Explore your own UMAP
+
+1. Open **UMAP explorer** and upload a trusted H5AD with saved coordinates in `obsm["X_umap"]`. For sensitive files, [run locally](#run-locally).
+2. Pick a cluster label from `obs`, then choose **X**, **raw.X** or a named layer. Search **Map genes** for names in that matrix.
+3. Filter clusters to update the map, histogram, dot plot and heatmaps. Download the selected figures as PDF or the summaries as CSV.
+
+<details>
+<summary>See the uploaded PBMC3k file in Streamlit</summary>
+
+![Streamlit showing the PBMC3k H5AD upload, louvain labels, raw.X and MS4A1 across 2,638 cells](docs/images/umap-upload.png)
+
+To reproduce this view, use the [original example file](experiments/pbmc_h5ad_source_check/README.md) with **louvain**, **raw.X** and **MS4A1**. Choose **B cells** to see 294 of 342 cells above zero.
+
+</details>
 
 ## Save an offline report
 
@@ -69,7 +84,7 @@ selected rows as CSV or both plots together as a vector PDF.
 
 ## Run locally
 
-For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.3.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.3.0.zip), extract it and start at the install step in the folder containing `app.py`.
+For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.4.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.4.0.zip), extract it and start at the install step in the folder containing `app.py`.
 
 ```bash
 git clone https://github.com/jec063/MarkerGeneFinderMini.git
@@ -79,7 +94,7 @@ python -m marker_gene_finder --version
 python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. For v4.3.0, look for **Version 4.3.0** and the **Marker finder**, **UMAP explorer** and **Data quality** options.
+Open the local URL printed by Streamlit. For v4.4.0, look for **Version 4.4.0** and the **Marker finder**, **UMAP explorer** and **Data quality** options.
 
 <details>
 <summary>Seeing an older version or missing the workspace selector?</summary>
@@ -108,7 +123,7 @@ Expect eight rows across four clusters in `markers.csv`. Compare the first two r
 
 [Input formats](#input) · [Analysis engines](#analysis-engines) · [Method](#method) · [Installation](#installation) · [Python API](#public-api-and-cli) · [CLI workflows](#command-line-workflows) · [Web interface](#web-interface) · [Analysis bundles](#download-an-analysis-bundle) · [Tests](#test)
 
-Current application version: **4.3.0**. The version is shown in the web
+Current application version: **4.4.0**. The version is shown in the web
 interface, available from the CLI with `--version`, and recorded in new
 analysis-settings exports and reproducibility bundles.
 
@@ -118,7 +133,13 @@ Choose **UMAP explorer** in the live app to explore 2,638 human blood cells
 across eight clusters. Select a gene, switch to **Expression**, and filter
 clusters to update the map, detection fraction, histogram and 12-gene heatmap.
 Download the full selected map as a vector PDF or the cluster means as CSV.
-The explorer uses the bundled PBMC3k example independently of uploaded files.
+
+Clear the explorer upload to restore PBMC3k. The explorer reads the first two
+saved UMAP dimensions and does not calculate an embedding. It accepts 1–20,000
+cells, up to 20 complete cluster labels and 1–12 genes with finite, nonnegative
+values. Gene names must be unique in the selected matrix. The plot reserves
+`Cluster`, `UMAP1` and `UMAP2`. Large layers can require additional memory.
+Marker finder uploads and the sample quality dashboard remain separate.
 
 The [CELLxGENE PBMC3k source](experiments/pbmc_h5ad_source_check/README.md)
 supplies the existing UMAP coordinates, Louvain labels and values from
@@ -132,9 +153,10 @@ The script checks the source SHA-256 before writing the CSV.
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.
 
-## v4.3.0 stable release
+## v4.4.0 stable release
 
-Version 4.3 adds printable HTML reports for marker analysis and PBMC quality review.
+Version 4.4 adds uploaded H5AD maps, expression source selection and linked exports.
+Version 4.3 added printable HTML reports for marker analysis and PBMC quality review.
 Version 4.2 added a PBMC3k quality dashboard and downloadable cell and cluster reports.
 Version 4.1 added linked expression dot plots and heatmaps to the main Streamlit app.
 The separate comparison demo supports cross-run rank inspection, PBMC
