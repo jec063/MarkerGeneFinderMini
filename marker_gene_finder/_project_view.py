@@ -1,9 +1,12 @@
 """Streamlit project controls. Never replace an existing project on import."""
 from csv import Error as CSVError
 
+import altair as alt
+import pandas as pd
 import streamlit as st
 
-from ._projects import comparison, digest, label, metadata, pack, snapshot, unpack, validate_run
+from ._audit import audit_report
+from ._projects import annotate, search, comparison, digest, label, metadata, pack, snapshot, unpack, validate_run
 
 
 def commit_project(name, runs):
@@ -53,6 +56,7 @@ def show_projects():
                     raise ValueError("Project already open. Choose a different name.")
                 commit_project(name, runs)
                 st.session_state["project_picker"] = name
+                st.session_state["project_query"] = ""
             except ValueError as error:
                 st.error("Could not open project.")
                 st.text(str(error))
@@ -61,11 +65,32 @@ def show_projects():
     if not projects:
         st.info("In Marker finder, run an analysis and use Save a project snapshot under the results.")
         return
-    st.session_state.setdefault("project_picker", st.session_state["active_project"])
+    query = st.text_input("Search open projects", key="project_query",
+                          placeholder="Project, snapshot, input filename or note")
+    options = search(projects, query)
+    if not options:
+        st.info("No matching projects. Clear the search to see all open projects.")
+        return
+    if st.session_state.get("project_picker") not in options:
+        active = st.session_state["active_project"]
+        st.session_state["project_picker"] = active if active in options else options[0]
     picker, download = st.columns([2, 1], vertical_alignment="bottom")
-    name = picker.selectbox("Current project", list(projects), key="project_picker")
+    name = picker.selectbox("Current project", options, key="project_picker")
     st.session_state["active_project"] = name
     runs = projects[name]
+    with st.expander("Edit snapshot notes"):
+        choice = st.selectbox("Annotate snapshot", [r["name"] for r in runs], index=len(runs)-1)
+        run = next(r for r in runs if r["name"] == choice)
+        key = digest(str((name, choice)).encode())
+        note = st.text_area("Snapshot note", value=run.get("note", ""), max_chars=500, key=key)
+        if st.button("Save note"):
+            try:
+                runs = annotate(name, runs, choice, note)
+            except ValueError as error:
+                st.error(str(error))
+            else:
+                commit_project(name, runs)
+                st.success("Note saved. Download the updated project to keep this change.")
     archive = pack(name, runs)
     download.download_button("Download project JSON", archive, "cellcopilot-project.json", "application/json")
     st.subheader("Snapshot history")
@@ -75,7 +100,14 @@ def show_projects():
         history.append({"Snapshot": run["name"], "Saved (UTC)": run["saved"][:19].replace("T", " "),
                         "Input": str(doc["settings"].get("input_file", "")),
                         "Version": doc["app_version"], "Result rows": doc["settings"]["marker_rows"],
-                        "CSV SHA-256": digest(run["results"].encode())[:12]})
+                        "CSV SHA-256": digest(run["results"].encode())[:12], "Note": run.get("note", "")})
+    timeline = alt.Chart(pd.DataFrame(history)).mark_bar(cornerRadiusEnd=4, size=23).encode(
+        y=alt.Y("Snapshot:N", sort=None, title=None, axis=alt.Axis(labelLimit=180)),
+        x=alt.X("Result rows:Q", title="Result rows in save order", axis=alt.Axis(tickMinStep=1)),
+        color=alt.Color("Input:N", legend=None, scale=alt.Scale(scheme="tableau10")),
+        tooltip=["Snapshot:N", "Saved (UTC):N", "Input:N", "Result rows:Q", "Note:N"],
+    ).properties(height=alt.Step(34))
+    st.altair_chart(timeline, use_container_width=True, theme=None)
     st.dataframe(history, hide_index=True, use_container_width=True)
     by_name = {run["name"]: run for run in runs}
     names = list(by_name)
@@ -91,6 +123,8 @@ def show_projects():
                                           "Identical" if diff["same_results"] else "Different",
                                           f"{diff['delta']:+,}"]):
                 col.metric(title, value)
+        st.download_button("Download audit report", audit_report(name, runs, names.index(before), names.index(after)),
+                           "snapshot-audit.html", "text/html")
         if not diff["same_input"]:
             st.warning("Input fingerprints differ. Changes may reflect different input files.")
         if diff["changes"]:

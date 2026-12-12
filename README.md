@@ -2,7 +2,30 @@
 
 Find candidate marker genes in clustered expression data, explore human blood cells on an interactive map, and compare ranked gene lists. Marker Gene Finder Mini is the first working component of CellCoPilot.
 
-**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.7.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.7.0)
+**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.8.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.8.0)
+
+## Review a project timeline
+
+[![Printable comparison of two v4.7 snapshots in v4.8 showing the row count falling from eight to four, a review note, file hashes and two changed fields](docs/images/project-audit.png)](https://cellcopilot-marker-finder.streamlit.app/)
+
+Open **Projects** and [save or load a project](#save-and-compare-projects). The chart shows result rows in save order. Hover over a bar for its timestamp, source filename and note.
+
+- **Edit snapshot notes** → choose a snapshot → enter up to 500 characters → **Save note**. Download the updated project JSON to keep the change. Saving an empty note removes it.
+- **Search open projects** checks project names, snapshot names, input filenames and notes. It searches the current session only.
+- With two or more snapshots, pick **Before** and **After** → **Download audit report**. Open the HTML offline or print to PDF. The report includes the full project timeline and details for the selected pair. Review notes, labels and settings before sharing.
+
+The preview shows snapshots originally saved in v4.7. Unannotated projects keep the v1 archive format. Projects with notes use v2 and require v4.8 or later. Removing all notes returns the project to v1.
+
+### Verify a downloaded project offline
+
+Use Python 3.10–3.12 and the [standalone verifier](marker_gene_finder/verify_project.py) from the source archive. No package installation is needed. Run these examples from the repository root, replacing filenames and snapshot names as needed.
+
+```bash
+python marker_gene_finder/verify_project.py cellcopilot-project.json
+python marker_gene_finder/verify_project.py cellcopilot-project.json --snapshot "Run 1" --input data/example_expression.csv
+```
+
+The first command checks the archive checksum, snapshot structure and CSV row counts. It prints JSON with CSV hashes and marks the input as unchecked. The second also hashes the source file and compares it with the selected snapshot. Omit `--snapshot` to require a match for every snapshot. A failed check exits with a nonzero status. Checksums cannot establish authorship or validate scientific conclusions.
 
 ## Save and compare projects
 
@@ -122,7 +145,7 @@ selected rows as CSV or both plots together as a vector PDF.
 
 ## Run locally
 
-For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.7.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.7.0.zip), extract it and start at the install step in the folder containing `app.py`.
+For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.8.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.8.0.zip), extract it and start at the install step in the folder containing `app.py`.
 
 ```bash
 git clone https://github.com/jec063/MarkerGeneFinderMini.git
@@ -132,7 +155,7 @@ python -m marker_gene_finder --version
 python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. For v4.7.0, look for **Version 4.7.0** and the **Marker finder**, **UMAP explorer**, **Data quality** and **Projects** options.
+Open the local URL printed by Streamlit. For v4.8.0, look for **Version 4.8.0** and the **Marker finder**, **UMAP explorer**, **Data quality** and **Projects** options.
 
 <details>
 <summary>Seeing an older version or missing the workspace selector?</summary>
@@ -161,7 +184,7 @@ Expect eight rows across four clusters in `markers.csv`. Compare the first two r
 
 [Input formats](#input) · [Analysis engines](#analysis-engines) · [Method](#method) · [Installation](#installation) · [Python API](#public-api-and-cli) · [CLI workflows](#command-line-workflows) · [Web interface](#web-interface) · [Analysis bundles](#download-an-analysis-bundle) · [Tests](#test)
 
-Current application version: **4.7.0**. The version is shown in the web
+Current application version: **4.8.0**. The version is shown in the web
 interface, available from the CLI with `--version`, and recorded in new
 analysis-settings exports and reproducibility bundles.
 
@@ -191,9 +214,10 @@ The script checks the source SHA-256 before writing the CSV.
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.
 
-## v4.7.0 stable release
+## v4.8.0 stable release
 
-Version 4.7 adds named projects, snapshot history, file fingerprints and downloadable project archives.
+Version 4.8 adds a project timeline, searchable notes, offline comparison reports and a standalone verifier.
+Version 4.7 added named projects, snapshot history, file fingerprints and downloadable project archives.
 Version 4.6 added customizable dashboards with offline slides, printable reports and saved layouts.
 Version 4.5 added paired UMAPs with synchronized filters, four palettes, PDF export and reusable JSON settings.
 Version 4.4 added uploaded H5AD maps, expression source selection and linked exports.
