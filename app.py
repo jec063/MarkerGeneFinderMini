@@ -35,6 +35,7 @@ from marker_gene_finder.settings import (
     load_analysis_profile_upload,
 )
 from marker_gene_finder.version import APP_VERSION
+from marker_gene_finder._reports import marker_report
 from time import perf_counter
 
 
@@ -983,7 +984,12 @@ if "marker_results" in st.session_state:
     expression_summary_for_bundle = None
 
     st.subheader("Marker-gene results")
+    result_csv = markers.to_csv(index=False).encode("utf-8")
     if "analysis_settings" in st.session_state:
+        st.download_button(
+            "Download marker report", marker_report(markers, st.session_state["analysis_settings"], result_csv),
+            "marker-report.html", "text/html",
+        )
         settings_json = (
             json.dumps(
                 st.session_state["analysis_settings"],
@@ -1225,7 +1231,6 @@ if "marker_results" in st.session_state:
                     "mean_expression includes cells with zero expression."
                 )
 
-        result_csv = markers.to_csv(index=False).encode("utf-8")
 
         st.download_button(
             "Download results as CSV",

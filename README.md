@@ -2,11 +2,29 @@
 
 Find candidate marker genes in clustered expression data, explore human blood cells on an interactive map, and compare ranked gene lists. Marker Gene Finder Mini is the first working component of CellCoPilot.
 
-**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.2.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.2.0)
+**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.3.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.3.0)
 
 [![PBMC3k UMAP explorer showing eight colored cell clusters, the MS4A1 expression distribution and a 12-gene heatmap](docs/images/umap.png)](https://cellcopilot-marker-finder.streamlit.app/)
 
 **Try the view above.** Open the app and select **UMAP explorer** under **Workspace**. Keep **MS4A1** selected and switch **Color cells by** to **Expression**. Choose **B cells** under **Clusters** to narrow the view from 2,638 cells to 342. The histogram and heatmap update with your selection.
+
+## Save an offline report
+
+| In Streamlit | What the HTML report contains |
+| --- | --- |
+| **Marker finder** → **Use example data** → **Find marker genes** → **Download marker report** | The highest-ranked candidate per cluster with passing rows, adjusted p-values, detection bars, settings, provenance and the SHA-256 digest of the full results CSV |
+| **Data quality** → adjust the sliders → **Download quality report** | Active limits, counts by rule, flagged shares for each cluster and the bundled quality CSV checksum |
+
+Open either download in a browser and choose **Print → Save as PDF**.
+The marker report includes the original input filename and run metadata.
+The quality report summarizes the bundled PBMC3k sample independently of uploaded analyses.
+
+<details>
+<summary>Preview the quality report</summary>
+
+![Offline quality report showing the three thresholds, 253 flagged cells and all eight cluster summaries](docs/images/quality-report.png)
+
+</details>
 
 ## Preview data quality
 
@@ -51,7 +69,7 @@ selected rows as CSV or both plots together as a vector PDF.
 
 ## Run locally
 
-For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.2.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.2.0.zip), extract it and start at the install step in the folder containing `app.py`.
+For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.3.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.3.0.zip), extract it and start at the install step in the folder containing `app.py`.
 
 ```bash
 git clone https://github.com/jec063/MarkerGeneFinderMini.git
@@ -61,7 +79,7 @@ python -m marker_gene_finder --version
 python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. For v4.2.0, look for **Version 4.2.0** and the **Marker finder**, **UMAP explorer** and **Data quality** options.
+Open the local URL printed by Streamlit. For v4.3.0, look for **Version 4.3.0** and the **Marker finder**, **UMAP explorer** and **Data quality** options.
 
 <details>
 <summary>Seeing an older version or missing the workspace selector?</summary>
@@ -90,7 +108,7 @@ Expect eight rows across four clusters in `markers.csv`. Compare the first two r
 
 [Input formats](#input) · [Analysis engines](#analysis-engines) · [Method](#method) · [Installation](#installation) · [Python API](#public-api-and-cli) · [CLI workflows](#command-line-workflows) · [Web interface](#web-interface) · [Analysis bundles](#download-an-analysis-bundle) · [Tests](#test)
 
-Current application version: **4.2.0**. The version is shown in the web
+Current application version: **4.3.0**. The version is shown in the web
 interface, available from the CLI with `--version`, and recorded in new
 analysis-settings exports and reproducibility bundles.
 
@@ -114,9 +132,10 @@ The script checks the source SHA-256 before writing the CSV.
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.
 
-## v4.2.0 stable release
+## v4.3.0 stable release
 
-Version 4.2 adds a PBMC3k quality dashboard and downloadable cell and cluster reports.
+Version 4.3 adds printable HTML reports for marker analysis and PBMC quality review.
+Version 4.2 added a PBMC3k quality dashboard and downloadable cell and cluster reports.
 Version 4.1 added linked expression dot plots and heatmaps to the main Streamlit app.
 The separate comparison demo supports cross-run rank inspection, PBMC
 scenarios and offline receipt verification. The Python API, CLI,
