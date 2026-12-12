@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from hashlib import sha256
 import io
 import json
 from pathlib import Path
@@ -47,7 +48,13 @@ st.set_page_config(
 
 st.title("🧬 CellCoPilot Marker Gene Finder")
 st.caption(f"Version {APP_VERSION}")
-workspace = st.radio("Workspace", ["Marker finder", "UMAP explorer", "Data quality"], horizontal=True, key="workspace")
+workspace = st.radio("Workspace", ["Marker finder", "UMAP explorer", "Data quality", "Projects"], horizontal=True, key="workspace")
+if workspace == "Projects":
+    from marker_gene_finder._project_view import show_projects
+
+    show_projects()
+    st.stop()
+
 if workspace == "Data quality":
     from marker_gene_finder._quality_view import show_quality
 
@@ -969,6 +976,7 @@ if st.button("Find marker genes", type="primary"):
         saved_settings["provenance"] = build_provenance(
             replay_config, resolved_engine=analysis_engine,
             input_kind=file_suffix.lstrip("."),
+            input_sha256=sha256(file_contents).hexdigest(),
         )
         analysis_status.write(
             f"Produced {len(markers):,} marker rows after filtering."
@@ -1005,6 +1013,9 @@ if "marker_results" in st.session_state:
             mime="application/json",
             key="analysis_settings_download",
         )
+        from marker_gene_finder._project_view import save_controls
+
+        save_controls(settings_json, result_csv)
 
     if markers.empty:
         st.warning(

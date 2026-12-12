@@ -2,7 +2,20 @@
 
 Find candidate marker genes in clustered expression data, explore human blood cells on an interactive map, and compare ranked gene lists. Marker Gene Finder Mini is the first working component of CellCoPilot.
 
-**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.6.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.6.0)
+**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.7.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.7.0)
+
+## Save and compare projects
+
+[![Projects workspace showing two snapshots of the same file, changed settings and four fewer result rows](docs/images/projects.png)](https://cellcopilot-marker-finder.streamlit.app/)
+
+1. In **Marker finder**, select **Use example data** → **Find marker genes**. Under **Save a project snapshot**, name your project and click **Save snapshot**.
+2. Change **Markers per cluster** from 5 to 1, run again and save a second snapshot in the same project.
+3. Open **Projects**. The example goes from eight rows to four. The input fingerprint stays the same, and the table shows which recorded fields changed.
+4. Choose **Download project JSON** before closing the session. Later, use **Projects** → **Open a project file** → **Open project**. Expand **Inspect and export a snapshot** for its original CSV and settings JSON.
+
+**What travels with the file?** A project contains named snapshots, UTC times, result CSVs, source filenames, settings, versions and SHA-256 fingerprints. The original input file stays separate. Keep it to rerun the analysis. A matching archive checksum checks for accidental changes and cannot prove authorship. Open trusted files only and review the contents before sharing.
+
+Projects live in the current Streamlit session. Keep up to five open, with up to 20 snapshots and 16 MiB per project. Use a different name to open a second copy. Comparisons use exact input and CSV bytes, so a formatting change can also change a fingerprint.
 
 ## Build an offline dashboard
 
@@ -109,7 +122,7 @@ selected rows as CSV or both plots together as a vector PDF.
 
 ## Run locally
 
-For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.6.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.6.0.zip), extract it and start at the install step in the folder containing `app.py`.
+For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.7.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.7.0.zip), extract it and start at the install step in the folder containing `app.py`.
 
 ```bash
 git clone https://github.com/jec063/MarkerGeneFinderMini.git
@@ -119,7 +132,7 @@ python -m marker_gene_finder --version
 python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. For v4.6.0, look for **Version 4.6.0** and the **Marker finder**, **UMAP explorer** and **Data quality** options.
+Open the local URL printed by Streamlit. For v4.7.0, look for **Version 4.7.0** and the **Marker finder**, **UMAP explorer**, **Data quality** and **Projects** options.
 
 <details>
 <summary>Seeing an older version or missing the workspace selector?</summary>
@@ -148,7 +161,7 @@ Expect eight rows across four clusters in `markers.csv`. Compare the first two r
 
 [Input formats](#input) · [Analysis engines](#analysis-engines) · [Method](#method) · [Installation](#installation) · [Python API](#public-api-and-cli) · [CLI workflows](#command-line-workflows) · [Web interface](#web-interface) · [Analysis bundles](#download-an-analysis-bundle) · [Tests](#test)
 
-Current application version: **4.6.0**. The version is shown in the web
+Current application version: **4.7.0**. The version is shown in the web
 interface, available from the CLI with `--version`, and recorded in new
 analysis-settings exports and reproducibility bundles.
 
@@ -178,9 +191,10 @@ The script checks the source SHA-256 before writing the CSV.
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.
 
-## v4.6.0 stable release
+## v4.7.0 stable release
 
-Version 4.6 adds customizable dashboards with offline slides, printable reports and saved layouts.
+Version 4.7 adds named projects, snapshot history, file fingerprints and downloadable project archives.
+Version 4.6 added customizable dashboards with offline slides, printable reports and saved layouts.
 Version 4.5 added paired UMAPs with synchronized filters, four palettes, PDF export and reusable JSON settings.
 Version 4.4 added uploaded H5AD maps, expression source selection and linked exports.
 Version 4.3 added printable HTML reports for marker analysis and PBMC quality review.
