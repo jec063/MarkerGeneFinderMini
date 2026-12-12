@@ -1,10 +1,12 @@
 """Streamlit project controls. Never replace an existing project on import."""
+import sqlite3
 from csv import Error as CSVError
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
+from ._library import library_path, restore_revision, revisions, save_revision
 from ._audit import audit_report
 from ._projects import annotate, search, comparison, digest, label, metadata, pack, snapshot, unpack, validate_run
 
@@ -20,7 +22,7 @@ def commit_project(name, runs):
 def save_controls(settings, results):
     with st.container(border=True):
         st.subheader("Save a project snapshot")
-        st.caption("Snapshots keep results and settings in this session. Download the project in Projects before closing.")
+        st.caption("Snapshots keep results and settings in this session. Open Projects to save a copy before closing.")
         name = st.text_input("Project name", st.session_state.get("active_project", "My project"), max_chars=80)
         projects = st.session_state.get("projects", {})
         previous = projects.get(name.strip(), [])
@@ -40,12 +42,43 @@ def save_controls(settings, results):
                 st.success("Snapshot saved. Open Projects to compare or download.")
 
 
+def library_controls(path, projects):
+    with st.expander("Local library", expanded=not projects):
+        st.caption("Private installation only. Revisions are stored on the machine running Streamlit. "
+                   "Anyone with access to this server can open them.")
+        try:
+            records = revisions(path)
+            if not records:
+                st.info("Save a project revision below to return to it in a later session.")
+                return
+            labels = {i: f"#{i} · {name} · {date[:19]} UTC" for i, name, date in records}
+            number = st.selectbox("Saved revisions", list(labels), format_func=labels.get)
+            alias = st.text_input("Optional copy name", max_chars=80)
+            if st.button("Restore revision"):
+                name, runs = restore_revision(path, number)
+                name = label(alias) if alias else name
+                if name in projects:
+                    raise ValueError("Project already open. Choose a copy name.")
+                commit_project(name, runs)
+                st.session_state["project_picker"] = name
+                st.session_state["project_query"] = ""
+                st.success("Revision restored. Changes remain in this session until you save again.")
+        except (OSError, sqlite3.Error, ValueError) as error:
+            st.error("Could not open the library revision.")
+            st.text(str(error))
+
+
 def show_projects():
     st.header("Projects")
-    st.caption("Session only · Up to 5 projects · 20 snapshots and 16 MiB per project. "
-               "Download before leaving. Archives include settings, filenames and results.")
+    path = library_path()
+    st.caption("Up to 5 open projects · 20 snapshots and 16 MiB per project. "
+               "Archives include settings, filenames and results.")
+    if path is None:
+        st.caption("Session only. Download your project before leaving.")
     projects = st.session_state.setdefault("projects", {})
-    with st.expander("Open a project file", expanded=not projects):
+    if path:
+        library_controls(path, projects)
+    with st.expander("Open a project file", expanded=not projects and not path):
         upload = st.file_uploader("Project archive", type=["json"])
         alias = st.text_input("Open under a different name (optional)", max_chars=80)
         if st.button("Open project", disabled=upload is None):
@@ -93,6 +126,19 @@ def show_projects():
                 st.success("Note saved. Download the updated project to keep this change.")
     archive = pack(name, runs)
     download.download_button("Download project JSON", archive, "cellcopilot-project.json", "application/json")
+    if path and st.button("Save local revision"):
+        try:
+            number, added = save_revision(path, name, runs)
+        except (OSError, sqlite3.Error, ValueError) as error:
+            st.error("Could not save this revision. Download the project JSON to keep a copy.")
+            st.text(str(error))
+        else:
+            st.session_state["library_notice"] = (
+                f"Saved local revision #{number}." if added else f"Already saved as revision #{number}."
+            )
+            st.rerun()
+    if "library_notice" in st.session_state:
+        st.success(st.session_state.pop("library_notice"))
     st.subheader("Snapshot history")
     history = []
     for run in runs:

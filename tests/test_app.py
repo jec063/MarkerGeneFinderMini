@@ -13,6 +13,7 @@ APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 def test_app_loads_without_errors():
     """The app should load and request an expression-data upload."""
     app = AppTest.from_file(APP_PATH).run()
+    app.radio(key="workspace").set_value("Marker finder").run()
 
     assert len(app.exception) == 0
     assert "CellCoPilot Marker Gene Finder" in app.title[0].value
@@ -22,6 +23,7 @@ def test_app_loads_without_errors():
 def test_example_data_flow():
     """Example data can be analyzed, and switching inputs clears results."""
     app = AppTest.from_file(APP_PATH).run()
+    app.radio(key="workspace").set_value("Marker finder").run()
     app.checkbox(key="use_example_data").check().run()
 
     assert len(app.exception) == 0
@@ -88,6 +90,7 @@ def test_example_data_flow():
 def test_filter_preset_updates_core_controls() -> None:
     """Selecting a preset updates its filters before analysis."""
     app = AppTest.from_file(APP_PATH).run()
+    app.radio(key="workspace").set_value("Marker finder").run()
     app.checkbox(key="use_example_data").check().run()
 
     preset = next(item for item in app.selectbox if item.label == "Filter preset")
@@ -104,6 +107,7 @@ def test_filter_preset_updates_core_controls() -> None:
 def test_settings_import_controls_are_available() -> None:
     """The app should expose settings upload and application controls."""
     app = AppTest.from_file(APP_PATH).run()
+    app.radio(key="workspace").set_value("Marker finder").run()
     app.checkbox(key="use_example_data").check().run()
 
     assert any(
@@ -139,6 +143,7 @@ def test_h5ad_negative_source_warning_is_specific_to_selected_matrix(tmp_path, m
     monkeypatch.setattr(st, 'file_uploader', lambda label, **kwargs:
                         uploaded if label == 'Upload an expression CSV or H5AD file' else None)
     app = AppTest.from_file(APP_PATH).run()
+    app.radio(key="workspace").set_value("Marker finder").run()
     assert not app.exception
     assert any('contains negative values' in item.value for item in app.warning)
     assert any('assume nonnegative expression' in item.value for item in app.warning)
@@ -157,7 +162,7 @@ def test_umap_explorer_filters_and_returns_to_finder():
     assert not app.exception
     assert app.metric[0].value == "2,638"
     app.selectbox[0].set_value("CD3D")
-    app.radio[1].set_value("Expression")
+    next(r for r in app.radio if r.label == "Color cells by").set_value("Expression")
     app.multiselect[0].set_value(["B cells", "NK cells"]).run()
     assert not app.exception
     cells = pd.read_csv(APP_PATH.parent / "data/pbmc_umap.csv")
@@ -173,7 +178,7 @@ def test_expression_panel_selection_and_metrics():
     app.radio(key="workspace").set_value("UMAP explorer").run()
     app.multiselect[0].set_value(["B cells"])
     app.multiselect[1].set_value(["MS4A1"])
-    app.radio[2].set_value("Detection rate").run()
+    next(r for r in app.radio if r.label == "Heatmap color").set_value("Detection rate").run()
     assert not app.exception
     assert any(title.value == "Heatmap · detection rate" for title in app.subheader)
     assert any(item.label == "Download both plots as PDF" for item in app.get("download_button"))

@@ -7,3 +7,4 @@ recursive-include docs/images *.png
 recursive-include examples *.py
 recursive-include scripts *.py
 recursive-include tests *.py
+include .streamlit/config.toml
