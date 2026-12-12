@@ -26,6 +26,13 @@ from the same PBMC3k B-cell baseline. **Raise minimum detection** changes
 drives the settings table, gene lookup, rank chart, downloads and checksums.
 These are recorded runs and can be reproduced with the ZIPs below.
 
+Expand **Compare ranks across all four PBMC exports** for a side-by-side
+view of the baseline and all three scenarios. Set the minimum to 4 to see
+the six genes present in every list. FCER2 ranks 10, 6, 10 and 6 across the
+four exports. **Download filtered PBMC ranks** saves the visible rows as CSV.
+The filter applies only to this table and CSV. A missing rank means the
+gene has no exported row for that scenario.
+
 Open http://localhost:8507 and click **Try sample comparison** to load the Muraro
 bundles immediately. Use **Comparison inputs** to switch between the sample and
 **Upload my bundles**; changing inputs clears the previous results and cluster
