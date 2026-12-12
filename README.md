@@ -2,7 +2,7 @@
 
 A small Python project for identifying candidate marker genes from clustered gene-expression data. This is the first working component of the broader CellCoPilot project.
 
-Current application version: **3.0.2**. The version is shown in the web
+Current application version: **4.0.0**. The version is shown in the web
 interface, available from the CLI with `--version`, and recorded in new
 analysis-settings exports and reproducibility bundles.
 
@@ -24,7 +24,16 @@ The script checks the source SHA-256 before writing the CSV.
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.
 
-## v3 stable release
+## v4.0.0 stable release
+
+Version 4 adds the PBMC3k UMAP explorer to the main Streamlit app.
+The separate comparison demo supports cross-run rank inspection, PBMC
+scenarios and offline receipt verification. The Python API, CLI,
+statistical defaults and saved-file schemas remain compatible with v3.
+Use the source archive for the Streamlit app and its bundled data.
+The wheel provides the Python package and CLI.
+
+## v3 release history
 
 v3.0.2 warns before analysis when the selected H5AD expression matrix contains
 negative values. Scaling or centering can produce negatives; `.raw` is a
@@ -36,7 +45,7 @@ v3.0.1 adds repeatable PBMC biological regression checks to CI, updates the
 Python setup action, and generates verified SHA-256 checksums for release archives.
 Analysis behavior and statistical defaults are unchanged.
 
-This is **v3.0.0**, the stable release of the supported API and subcommand CLI. Use `marker-gene-finder` or `python -m marker_gene_finder` and the
+Version 3.0.0 stabilized the supported API and subcommand CLI. Use `marker-gene-finder` or `python -m marker_gene_finder` and the
 public `marker_gene_finder` Python API. Deprecated `src.*` imports, the `_core`
 compatibility facade, and the historical flat CLI have been removed from the
 source tree and distributions.
