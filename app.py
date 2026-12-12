@@ -46,7 +46,13 @@ st.set_page_config(
 
 st.title("🧬 CellCoPilot Marker Gene Finder")
 st.caption(f"Version {APP_VERSION}")
-workspace = st.radio("Workspace", ["Marker finder", "UMAP explorer"], horizontal=True, key="workspace")
+workspace = st.radio("Workspace", ["Marker finder", "UMAP explorer", "Data quality"], horizontal=True, key="workspace")
+if workspace == "Data quality":
+    from marker_gene_finder._quality_view import show_quality
+
+    show_quality(Path(__file__).resolve().parent / "data/pbmc_quality.csv")
+    st.stop()
+
 if workspace == "UMAP explorer":
     from marker_gene_finder._umap_view import show_explorer
 
