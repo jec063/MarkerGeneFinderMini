@@ -147,3 +147,22 @@ def test_h5ad_negative_source_warning_is_specific_to_selected_matrix(tmp_path, m
     source.set_value(('raw', None)).run()
     assert not app.exception
     assert not any('contains negative values' in item.value for item in app.warning)
+
+
+def test_umap_explorer_filters_and_returns_to_finder():
+    import pandas as pd
+
+    app = AppTest.from_file(APP_PATH, default_timeout=30).run()
+    app.radio(key="workspace").set_value("UMAP explorer").run()
+    assert not app.exception
+    assert app.metric[0].value == "2,638"
+    app.selectbox[0].set_value("CD3D")
+    app.radio[1].set_value("Expression")
+    app.multiselect[0].set_value(["B cells", "NK cells"]).run()
+    assert not app.exception
+    cells = pd.read_csv(APP_PATH.parent / "data/pbmc_umap.csv")
+    subset = cells[cells.Cluster.isin(["B cells", "NK cells"])]
+    assert app.metric[0].value == "496"
+    assert app.metric[1].value == f"{(subset.CD3D > 0).mean():.1%}"
+    app.radio(key="workspace").set_value("Marker finder").run()
+    assert app.info[0].value == "Upload a CSV or H5AD file to begin."

@@ -8,6 +8,18 @@ analysis-settings exports and reproducibility bundles.
 
 **Live app:** [Launch the CellCoPilot Marker Gene Finder](https://cellcopilot-marker-finder.streamlit.app/)
 
+Choose **UMAP explorer** in the live app to explore 2,638 human blood cells
+across eight clusters. Select a gene, switch to **Expression**, and filter
+clusters to update the map, detection fraction, histogram and 12-gene heatmap.
+Download the full selected map as a vector PDF or the cluster means as CSV.
+The explorer uses the bundled PBMC3k example independently of uploaded files.
+
+The [CELLxGENE PBMC3k source](experiments/pbmc_h5ad_source_check/README.md)
+supplies the existing UMAP coordinates, Louvain labels and values from
+`raw.X`. Detection counts values above zero and means include zeros.
+Rebuild the panel with `python scripts/extract_pbmc_umap.py /path/to/pbmc3k.h5ad`.
+The script checks the source SHA-256 before writing the CSV.
+
 **Experimental comparison demo:** [Compare exported marker runs](https://cellcopilot-compare-runs.streamlit.app/) using the Muraro sample, three PBMC3k scenarios, or two uploaded bundles. Compare PBMC ranks side by side and filter genes by the number of exports they appear in. See how much each cluster’s shortlists overlap and look up a gene’s earlier and later ranks across shared clusters. Explore how agreement changes from the top gene to the full common ranking depth, inspect the genes behind each cutoff, and download the results. Check which clusters appear in each export and download a receipt and an offline Python verifier to check both ZIPs and the comparison JSON. [Launch and verification instructions](experiments/compare_marker_runs/DEPLOYMENT.md).
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.

@@ -46,6 +46,13 @@ st.set_page_config(
 
 st.title("🧬 CellCoPilot Marker Gene Finder")
 st.caption(f"Version {APP_VERSION}")
+workspace = st.radio("Workspace", ["Marker finder", "UMAP explorer"], horizontal=True, key="workspace")
+if workspace == "UMAP explorer":
+    from marker_gene_finder._umap_view import show_explorer
+
+    show_explorer(Path(__file__).resolve().parent / "data/pbmc_umap.csv")
+    st.stop()
+
 st.write(
     "Upload clustered gene-expression data and identify candidate "
     "marker genes for each cluster."
