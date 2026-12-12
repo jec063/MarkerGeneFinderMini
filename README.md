@@ -2,7 +2,17 @@
 
 Find candidate marker genes in clustered expression data, explore human blood cells on an interactive map, and compare ranked gene lists. Marker Gene Finder Mini is the first working component of CellCoPilot.
 
-**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.5.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.5.0)
+**[Open the Streamlit app](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Get v4.6.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v4.6.0)
+
+## Build an offline dashboard
+
+[![CellCoPilot dashboard with two UMAPs, detection percentages, mean expression and counts for eight clusters](docs/images/dashboard.png)](https://cellcopilot-marker-finder.streamlit.app/)
+
+1. In **UMAP explorer**, turn on **Compare two genes**. For the example above choose **MS4A1**, **CD3D** and **Plasma**.
+2. Turn on **Build dashboard**. Add **Cell counts**, edit the title and choose one or two columns. To move a panel to the end, remove it and select it again.
+3. Click **Present** in the preview or **Download dashboard HTML** to open it offline. Use **←** and **→** to change slides and **Esc** to return. Printing from either view includes all selected panels.
+
+**Save dashboard settings** downloads a JSON file. Under **Compare two genes**, expand **Restore a saved comparison**, upload the JSON and click **Apply settings**. Reopen the same data first. The file stores the layout and comparison settings, including labels and title, without cell measurements. The HTML contains the displayed results, so review it before sharing.
 
 ## Compare two genes on the same map
 
@@ -99,7 +109,7 @@ selected rows as CSV or both plots together as a vector PDF.
 
 ## Run locally
 
-For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.5.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.5.0.zip), extract it and start at the install step in the folder containing `app.py`.
+For a fresh copy, use Python 3.10–3.12 in a virtual environment. You can also [download the v4.6.0 ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v4.6.0.zip), extract it and start at the install step in the folder containing `app.py`.
 
 ```bash
 git clone https://github.com/jec063/MarkerGeneFinderMini.git
@@ -109,7 +119,7 @@ python -m marker_gene_finder --version
 python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. For v4.5.0, look for **Version 4.5.0** and the **Marker finder**, **UMAP explorer** and **Data quality** options.
+Open the local URL printed by Streamlit. For v4.6.0, look for **Version 4.6.0** and the **Marker finder**, **UMAP explorer** and **Data quality** options.
 
 <details>
 <summary>Seeing an older version or missing the workspace selector?</summary>
@@ -138,7 +148,7 @@ Expect eight rows across four clusters in `markers.csv`. Compare the first two r
 
 [Input formats](#input) · [Analysis engines](#analysis-engines) · [Method](#method) · [Installation](#installation) · [Python API](#public-api-and-cli) · [CLI workflows](#command-line-workflows) · [Web interface](#web-interface) · [Analysis bundles](#download-an-analysis-bundle) · [Tests](#test)
 
-Current application version: **4.5.0**. The version is shown in the web
+Current application version: **4.6.0**. The version is shown in the web
 interface, available from the CLI with `--version`, and recorded in new
 analysis-settings exports and reproducibility bundles.
 
@@ -168,9 +178,10 @@ The script checks the source SHA-256 before writing the CSV.
 
 The program compares gene expression inside each cluster with all other cells and ranks genes using log2 fold change.
 
-## v4.5.0 stable release
+## v4.6.0 stable release
 
-Version 4.5 adds paired UMAPs with synchronized filters, four palettes, PDF export and reusable JSON settings.
+Version 4.6 adds customizable dashboards with offline slides, printable reports and saved layouts.
+Version 4.5 added paired UMAPs with synchronized filters, four palettes, PDF export and reusable JSON settings.
 Version 4.4 added uploaded H5AD maps, expression source selection and linked exports.
 Version 4.3 added printable HTML reports for marker analysis and PBMC quality review.
 Version 4.2 added a PBMC3k quality dashboard and downloadable cell and cluster reports.

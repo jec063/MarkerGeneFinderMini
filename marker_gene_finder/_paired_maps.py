@@ -6,6 +6,7 @@ import altair as alt
 from matplotlib.figure import Figure
 import streamlit as st
 
+from ._dashboard import show_builder, validate_dashboard
 from ._expression_panel import show_expression_panel
 
 PALETTES = ["Viridis", "Magma", "Cividis", "Plasma"]
@@ -27,7 +28,10 @@ def parse_view(payload, genes, clusters, dataset, source):
     if (not isinstance(selected, list) or any(c not in clusters for c in selected)
             or len(set(selected)) != len(selected) or view.get("palette") not in PALETTES):
         raise ValueError("Check the saved clusters and palette.")
-    return {key: view[key] for key in ("left", "right", "clusters", "palette")}
+    settings = {key: view[key] for key in ("left", "right", "clusters", "palette")}
+    if "dashboard" in view:
+        settings["dashboard"] = validate_dashboard(view["dashboard"])
+    return settings
 
 
 def limits(data, cells, pair):
@@ -80,12 +84,18 @@ def show_pair(data, genes, clusters, dataset, source, prefix):
             except (ValueError, RecursionError) as error:
                 st.error(f"Cannot restore comparison. {error}")
             else:
+                dashboard = settings.pop("dashboard", None)
+                st.session_state["build_dashboard"] = dashboard is not None
+                for key, value in (dashboard or {}).items():
+                    st.session_state[f"dash_{key}"] = value
                 for name, value in settings.items():
                     st.session_state[f"pair_{name}"] = value
 
     a, b, c, d = st.columns([1, 1, 1, 1.5])
     left = a.selectbox("Left gene", genes, key="pair_left")
-    right = b.selectbox("Right gene", genes, index=1, key="pair_right")
+    if st.session_state.get("pair_right") not in genes:
+        st.session_state["pair_right"] = genes[1]
+    right = b.selectbox("Right gene", genes, key="pair_right")
     palette = c.selectbox("Palette", PALETTES, key="pair_palette")
     selected = d.multiselect("Clusters", clusters, placeholder="All clusters", key="pair_clusters")
     if left == right:
@@ -97,13 +107,16 @@ def show_pair(data, genes, clusters, dataset, source, prefix):
     origin = f"{dataset} · {source}"
     st.caption(f"{len(cells):,} cells · {source} · Shared expression scale from 0 to {bounds[2]:.3g}. "
                "Filtering keeps both axes fixed and updates the shared maximum.")
+    view = dict(format="paired-umap-v1", dataset=dataset, source=source, left=left,
+                right=right, palette=palette, clusters=selected)
+    if st.toggle("Build dashboard", key="build_dashboard"):
+        show_builder(cells, pair, bounds, view, prefix)
+        return
     for column, gene in zip(st.columns(2), pair):
         with column.container(border=True):
             st.metric(gene, f"{cells[gene].gt(0).mean():.1%} above zero")
             st.altair_chart(map_chart(cells, gene, palette, bounds), use_container_width=True, theme=None)
 
-    view = dict(format="paired-umap-v1", dataset=dataset, source=source, left=left,
-                right=right, palette=palette, clusters=selected)
     pdf, preset = st.columns(2)
     pdf.download_button("Download paired PDF", pair_pdf(cells, pair, palette, bounds, origin),
                         f"{prefix}-paired.pdf", "application/pdf")
