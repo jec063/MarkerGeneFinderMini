@@ -4,7 +4,7 @@ numpy>=1.24,<3.0
 scipy>=1.10,<2.0
 pandas>=2.0,<3.0
 pytest>=7.0,<9.0
-# Streamlit workspaces, paired UMAP visualization and offline reports
+# Streamlit workspaces, paired UMAP dashboards and offline reports
 streamlit>=1.40,<2.0
 altair>=5,<7
 matplotlib>=3.7,<4
