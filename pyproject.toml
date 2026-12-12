@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-web = ["streamlit>=1.40,<2.0"]
+web = ["streamlit>=1.40,<2.0", "altair>=5,<7", "matplotlib>=3.7,<4"]
 test = ["pytest>=7.0,<9.0"]
 
 [project.scripts]
