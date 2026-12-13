@@ -91,6 +91,29 @@ not print per-cluster progress. The Python `analysis.run` callback remains
 available when progress is needed. Paths for input, config, output, metadata,
 and bundle must be distinct in the analyze command.
 
+## Migrating from v1
+
+The installed command now requires a subcommand and moves analysis settings
+into a reusable JSON configuration. For example, replace
+`marker-gene-finder --input expression.csv --output markers.csv --top-n 10`
+with `marker-gene-finder analyze expression.csv markers.csv --config analysis-config.json` and set `top_n` to `10` in the configuration.
+The original flat parser and `python src/marker_finder.py` are removed in v3.
+Use the supported subcommands and public package.
+
+An older export illustrates the schema-2 envelope. The application version records which release wrote the file.
+
+```json
+{
+  "schema_name": "marker-gene-finder-analysis-settings",
+  "schema_version": 2,
+  "app_version": "2.4.0",
+  "settings": {"top_n": 10, "min_pct": 0.25}
+}
+```
+
+Imports still accept the flat schema-1 document and migrate it in memory.
+Unsupported future schemas and malformed schema-2 envelopes are rejected.
+
 ## Saved files
 
 | Artifact | Reader and migration behavior |
