@@ -1,6 +1,6 @@
 # Can a cell population shrink and still gain share?
 
-In the public PBMC3k example, CD4 T cells lose 159 observations under one quality screen, yet their share of the remaining sample rises by 3.18 percentage points. The difference matters when interpreting a plot of relative abundance. A change in which observations qualify for the plot can change the apparent composition even when the underlying sample is identical.
+At the 3% mitochondrial limit, the quality screen flags 159 of 1,144 CD4 T cells in the public PBMC3k sample. Their share of the remaining sample rises by 3.18 percentage points. The calculation below shows why.
 
 ![Changes in cluster share across three mitochondrial limits, in percentage points](images/pbmc-sensitivity.png)
 
@@ -15,13 +15,13 @@ The [bundled table](../data/pbmc_quality.csv) contains 2,638 unique cell IDs, ei
 | louvain | cluster | Original group label |
 | n_genes | genes | Detected genes |
 | n_counts | counts | Total counts |
-| percent_mito | mito_fraction | Fraction on a 0–1 scale, so 0.03 means 3% |
+| percent_mito | mito_fraction | Fraction on a 0 to 1 scale, so 0.03 means 3% |
 
 The source URL can change. The [source check](../experiments/pbmc_h5ad_source_check/README.md) records the H5AD digest. The reproduction script checks the bundled CSV against SHA-256 `ac4a15a4bc72957eb5b1afa2edfeccef42f4ff3f598ba9e560e6988e754bce29`.
 
 ## What varied?
 
-For each illustrative limit, flag a cell if it has fewer than 500 detected genes, fewer than 1,000 counts or a mitochondrial fraction above the limit. Equality passes. A cell meeting multiple conditions counts once. “Retained” means unflagged in a hypothetical subset. Studio leaves the data intact.
+For each illustrative limit, flag a cell if it has fewer than 500 detected genes, fewer than 1,000 counts or a mitochondrial fraction above the limit. Equality passes. A cell meeting multiple conditions counts once. "Retained" means unflagged in a hypothetical subset. Studio leaves the data intact.
 
 | Limit | Above limit | Above limit only | Flagged by any rule | Retained |
 | --- | ---: | ---: | ---: | ---: |
@@ -29,7 +29,7 @@ For each illustrative limit, flag a cell if it has fewer than 500 detected genes
 | 4% | 80 | 65 | 253 (9.59%) | 2,385 |
 | 5% | 0 | 0 | 188 (7.13%) | 2,450 |
 
-The two minimums flag 187 and 127 cells respectively, with 126 in common. Their union is 188. Adding the “above limit only” column recovers each total. Tightening the limit from 4% to 3% adds 269 flagged cells. The largest observed mitochondrial fraction is just under 5%, so the 5% scenario isolates the two minimums in this sample.
+The two minimums flag 187 and 127 cells respectively, with 126 in common. Their union is 188. Adding the "above limit only" column recovers each total. Tightening the limit from 4% to 3% adds 269 flagged cells. The largest observed mitochondrial fraction is just under 5%, so the 5% scenario isolates the two minimums in this sample.
 
 ## Read the denominator
 
@@ -45,11 +45,11 @@ These measures answer different questions. To see which groups lose the most obs
 
 This is one processed sample with fixed labels and no independent quality verdict for each cell. The comparison cannot identify an optimal cutoff, infer a biological change or establish that these patterns generalize. The three scenarios reuse the same cells.
 
-A follow-up could fix the comparison in advance and repeat it separately for independent donors with comparable labels. Report the direction and spread of each group's change across donors, including groups with few observations. The unit for assessing reproducibility across people would be the donor.
+A follow-up could fix the comparison in advance and repeat it separately for independent donors with comparable labels. Report the direction and spread of each group's change across donors, including groups with few observations. Use donors as the independent observations.
 
 ## Reproduce the comparison
 
-In Studio choose **Home → Review quality**. Keep the default minimums and choose **Download sensitivity table**. The three fixed limits in the comparison are independent of the single-scenario mitochondrial slider.
+In Studio choose **Review quality** on Home. Keep the default minimums and choose **Download sensitivity table**. The three fixed limits in the comparison are independent of the single-scenario mitochondrial slider.
 
 From the [source checkout](../README.md#run-locally) with requirements installed, run
 

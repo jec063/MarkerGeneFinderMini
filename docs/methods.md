@@ -87,7 +87,7 @@ MarkerGeneFinderMini provides two analysis engines:
 - **Native:** the original CellCoPilot implementation for CSV and H5AD input.
 - **Scanpy:** an H5AD-only engine using `scanpy.tl.rank_genes_groups()` with the Wilcoxon method and Benjamini-Hochberg correction.
 
-The native engine remains the default. Scanpy works directly with AnnData and reports its own approximate log2 fold changes.
+Native is the default engine. Scanpy works directly with AnnData and reports its own approximate log2 fold changes.
 
 Select one or more **Clusters to analyze** in the web interface to limit the
 reported groups. Each selected cluster is still compared with every other cell.
@@ -95,8 +95,7 @@ In the CLI configuration, set `"target_clusters": ["0", "2"]`, for example.
 Omitting it analyzes every cluster.
 Set **Minimum cells per target cluster** or use `min_cluster_size` in the configuration to avoid
 testing undersized groups. Small clusters remain part of the one-versus-rest
-reference population; they are only excluded as analysis targets. The default
-of `1` preserves the previous behavior.
+reference population; they are only excluded as analysis targets. The default minimum is one cell.
 
 Exact genes and gene-name prefixes can be excluded before testing. In the web
 interface, enter comma-separated values under **Exclude genes** or **Exclude
@@ -152,43 +151,29 @@ expression-fraction difference, or adjusted p-value in the web interface or
 with `rank_by` in the configuration. Ranking by
 `cells_expressing_in` prioritizes markers supported by the largest absolute
 number of target cells. Ranking by `cells_expressing_out` prioritizes genes
-detected in the fewest reference-population cells. The existing fold-change
+detected in the fewest reference-population cells. The fold-change
 and gene-name tie-breakers keep both orderings deterministic. The output
 includes raw p-values in `p_value` and adjusted p-values in `p_adj`.
 The one-based `rank` column records each gene's position within its cluster
 after filtering, so ranks restart at 1 for every cluster.
-Use the minimum expression-fraction difference to require markers to be
-expressed in a larger share of target-cluster cells than other cells.
-Use the maximum outside-cluster expression fraction to exclude broadly
-expressed genes even when they are enriched in the target cluster. Its default
-of `1.0` preserves the previous behavior.
-Use the minimum target-cluster expressing-cell count to require evidence from
-a specific number of cells in addition to the fractional expression threshold.
-Set **Minimum target-cluster cells expressing gene** in the web interface or
-use `min_cells_expressing` in the CLI configuration. Its default of `0` preserves the
-previous behavior.
-Use the minimum target-cluster mean-expression threshold to remove genes whose
-average expression inside the target cluster is too low on the input matrix's
-existing scale. Set **Minimum target-cluster mean expression** in the web
-interface or use `min_cluster_mean` in the CLI configuration. Its default of `0.0`
-preserves the previous behavior.
-Use the optional maximum outside-cluster mean-expression threshold to exclude
-genes with excessive average expression in the reference population. Enable
-**Limit outside-cluster mean expression** in the web interface or pass
-`max_other_mean` in the CLI configuration. The value uses the input matrix's existing
-scale, and omitting it preserves the previous behavior.
-Use the optional maximum outside-cluster expressing-cell count to cap the
-absolute number of reference cells in which a marker is detected. Enable
-**Limit outside-cluster cells expressing gene** in the web interface or pass
-`max_cells_expressing_out` in the CLI configuration. Omitting it preserves the previous
-behavior.
-Use the minimum mean-expression difference to require a marker's target-cluster
-mean to exceed its reference mean by a chosen absolute amount on the input
-matrix's existing scale. The `mean_difference` output column records this
-target-minus-reference value. Set **Minimum mean-expression difference** in the
-web interface or use `min_mean_difference` in the CLI configuration. Its default of `0.0`
-preserves the previous behavior.
 
-The default maximum adjusted p-value is `1.0`, which preserves all otherwise eligible markers. Set a lower value, such as `0.05`, to retain only markers that pass the selected false-discovery-rate threshold.
+## Marker filters
 
-See [CLI workflows](cli.md) for file examples and [Engine plugins](engine-plugins.md) for custom integrations.
+Fractions count cells with expression above zero. Means use the selected matrix's scale.
+Differences subtract the reference value from the target value.
+
+| Setting | Criterion | Default |
+| --- | --- | --- |
+| `min_pct_difference` | Minimum difference in detection fractions | 0 |
+| `max_pct_out` | Maximum reference detection fraction | 1 |
+| `min_cells_expressing` | Minimum target cells with expression | 0 |
+| `max_cells_expressing_out` | Maximum reference cells with expression | No limit |
+| `min_cluster_mean` | Minimum target mean | 0 |
+| `max_other_mean` | Maximum reference mean | No limit |
+| `min_mean_difference` | Minimum difference in means, reported as `mean_difference` | 0 |
+| `max_p_adj` | Maximum adjusted p-value | 1 |
+
+The default adjusted p-value limit admits all otherwise eligible candidates.
+Ranking alone does not imply statistical significance.
+
+[Command line](cli.md) · [Engine plugins](engine-plugins.md)

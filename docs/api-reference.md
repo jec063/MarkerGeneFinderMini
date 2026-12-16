@@ -1,15 +1,9 @@
-# v3 public contract — frozen in v2.9
+# Analysis API reference
 
-This is the supported contract after removing `src.*`, `_core`'s legacy
-facade, and the flat CLI. These compatibility interfaces remain available only
-in the v2 release line.
-No new statistical methods or default changes are part of this transition.
+[Python example](python-api.md) · [Command line](cli.md)
 
-The reviewed [machine-readable snapshot](public-api-v3.json) freezes root
-exports, callable parameter names/kinds/defaults, service entry points,
-configuration defaults, capability defaults, result column order, schema
-versions, and CLI command argument destinations. A regression test compares
-the implementation to this snapshot; changes require intentional review.
+The [API snapshot](public-api-v3.json) lists exports, configuration defaults, result columns and command arguments.
+The regression suite compares the public interfaces with this snapshot.
 
 ## Python
 
@@ -25,17 +19,17 @@ the implementation to this snapshot; changes require intentional review.
   bytes and optionally writes them. Metadata includes app version, row count,
   and versioned provenance: requested/resolved engine, engine version,
   effective config, expression source, and scientific dependency versions.
-  Single-input hashing remains opt-in. Runtime durations are not deterministic.
-- Public services remain available in `analysis`, `inspection`, `batch`,
+  File hashing is optional. Runtime durations are not deterministic.
+- Public services are available in `analysis`, `inspection`, `batch`,
   `benchmark`, `expression_summary`, `filter_presets`, `profiles`, `settings`,
-  `report_bundle`, and `progress`. The migration guide lists legacy replacements.
-  Stable constants include the existing service `__all__` exports,
+  `report_bundle`, and `progress`.
+  Stable constants include the service `__all__` exports,
   `FILTER_DEFAULTS`, `FILTER_PRESETS`, `PROFILE_DEFAULTS`, `PROFILE_STATE_KEYS`,
   settings schema constants, and `ProgressCallback`.
 - `MarkerFinderError` is the typed API error base; `ConfigurationError`,
   `InputValidationError`, and `SchemaError` also subclass `ValueError`.
-  Lower-level service/readers retain their documented `ValueError` behavior;
-  filesystem failures can raise `OSError`. Private modules/helpers are not API.
+  Lower-level readers can raise `ValueError`.
+  Filesystem failures can raise `OSError`. Private modules/helpers are not API.
 
 Built-in result columns and order are frozen in the snapshot. Markers keep
 cluster selection order and deterministic ranking/tie handling. Native and
@@ -54,7 +48,7 @@ underscores, or hyphens. Discovery does not mutate the default registry.
 
 `EngineCapabilities` declares `input_formats` (csv/h5ad/dataframe),
 `supports_layers`, `supports_raw`, and `supports_workers`. Unsupported requests
-fail before engine invocation. To preserve v2 plugin behavior, omitted
+fail before engine invocation. Omitted
 capabilities retain the permissive defaults in the snapshot; explicit
 declarations are recommended. Optional string `version` is recorded in
 provenance; unknown versions remain null.
@@ -77,12 +71,6 @@ Exit 0 means success; exit 1 denotes a failed workflow result (for example,
 unexecutable plan, batch failure, invalid verification, or benchmark regression);
 exit 2 denotes argument/config/input errors. Commands write their reports
 before exit 1. The command-specific flags are frozen in the snapshot.
-
-Settings schema 1 remains readable via migration to settings schema 2; config
-schema 2, manifest schema 2, and benchmark schema 1 remain supported. Profiles
-and result bundles retain their readers. A major application version does not
-automatically change data schemas. Unsupported artifacts receive explicit
-schema errors; the migration guide describes recovery.
 
 Writes publish complete individual files by atomic replacement where supported
 by the filesystem. This is not a multi-file transaction or power-loss durability
