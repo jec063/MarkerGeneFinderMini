@@ -13,7 +13,26 @@ The marker example uses a small CSV. The maps and quality charts use a separate 
 
 For your own data, open **Marker finder**, clear **Use example data** and upload a [CSV or H5AD](methods.md#input).
 Choose the cluster column and check the expression source before running the analysis.
-Use the [analysis bundle](reproducibility.md) to keep results and settings together.
+
+## Which file should I save?
+
+| Goal | Download |
+| --- | --- |
+| Open the marker table in a spreadsheet | **Download results as CSV** in Marker finder |
+| Keep one run with its settings and provenance | **Download analysis bundle as ZIP** in Marker finder |
+| Reopen snapshots and notes | **Download project JSON** in Projects |
+| Present maps and charts offline | **Download dashboard HTML** in UMAP explorer |
+
+Keep the original input file to rerun the analysis. The [analysis bundle](reproducibility.md) and project JSON both omit the expression matrix.
+
+## Reuse settings on another dataset
+
+In **Marker finder**, load a dataset and choose **Download current profile** to save your controls before running an analysis.
+For a completed run, choose **Download analysis settings as JSON**.
+
+1. Load the new dataset. Under **Import analysis settings**, upload the profile JSON, settings JSON or analysis bundle ZIP.
+2. Review the proposed changes to ranking, thresholds, gene exclusions and the filter preset. Save any results you need before selecting **Apply imported settings**. Applying settings clears the current results.
+3. Check the expression source, cluster column, target clusters and cell ID column before running. Studio keeps those choices from the current dataset.
 
 ## Save and compare projects
 

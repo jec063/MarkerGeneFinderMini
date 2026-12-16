@@ -28,6 +28,22 @@ It cannot establish which cutoff is best or whether the pattern holds across don
 Save a snapshot before switching workspaces. Download the project JSON before closing the session.
 For sensitive data, run Studio locally.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Studio marker finder] --> D[Analysis engines]
+    B[Command line] --> C[Python API]
+    C --> D
+    D --> E[Marker results and metadata]
+    E --> F[CSV and analysis bundle]
+    E --> G[Studio snapshots]
+    G --> H[Project JSON]
+    G --> I[Optional local SQLite library]
+```
+
+[Choose a download](docs/studio.md#which-file-should-i-save) · [Reuse settings](docs/studio.md#reuse-settings-on-another-dataset)
+
 ## Run locally
 
 Use Python 3.10, 3.11 or 3.12. In Windows PowerShell, replace the activation command with `.\.venv\Scripts\Activate.ps1`.
