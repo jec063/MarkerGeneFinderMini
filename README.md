@@ -75,3 +75,8 @@ python -m marker_gene_finder analyze data/example_expression.csv markers.csv
 | Extend the analysis package | [API reference](docs/api-reference.md) · [Engine plugins](docs/engine-plugins.md) |
 
 Current application version: **5.1.0**. [Download the release](https://github.com/jec063/MarkerGeneFinderMini/releases/latest)
+
+## License
+
+The [MIT License](LICENSE) covers this project's original code and documentation.
+Third-party datasets, including PBMC3k and Muraro, and dependencies retain their own terms.
