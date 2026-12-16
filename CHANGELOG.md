@@ -49,14 +49,14 @@ source tree and distributions.
 v3 improves malformed-configuration errors and prevents CLI reports from
 overwriting their source files, configurations, or batch recovery files.
 
-The [migration guide](docs/migration.md) maps every former public import and
-flat option to its supported replacement. The [v3 public contract](docs/public-api-v3.md)
+The [migration guide](https://github.com/jec063/MarkerGeneFinderMini/blob/v5.1.0/docs/migration.md) maps every former public import and
+flat option to its supported replacement. The [v3 public contract](https://github.com/jec063/MarkerGeneFinderMini/blob/v5.1.0/docs/public-api-v3.md)
 retains the API, configuration defaults, result columns, and engine contracts
 frozen in v2.9. Statistical defaults and saved-artifact schemas are unchanged.
 
 The [promotion validation record](docs/validation/v3/STATUS.md) records scientific
 regression, real biological data, installation, compatibility, and performance
-checks. The [release validation guide](docs/release-candidate.md) lists the required
+checks. The [release validation guide](https://github.com/jec063/MarkerGeneFinderMini/blob/v5.1.0/docs/release-candidate.md) lists the required
 checks. The last v2 release is
 [MarkerGeneFinderMini v2.9.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v2.9.0).
 
@@ -68,7 +68,7 @@ retains the independent engine fixtures and numerical tolerances.
 
 ## 2.x
 
-- **2.9** froze the public interface for the transition to v3. See the [migration guide](docs/migration.md) for replacements for the removed imports and commands.
+- **2.9** froze the public interface for the transition to v3. See the [migration guide](https://github.com/jec063/MarkerGeneFinderMini/blob/v5.1.0/docs/migration.md) for replacements for the removed imports and commands.
 - **2.8** documented independent engine fixtures and numerical tolerances in the [validation record](benchmarks/README.md).
 - **2.7** added [reproducibility exports](docs/reproducibility.md).
 - **2.6** extended [engine plugin support](docs/engine-plugins.md) to planning, batch and benchmark workflows.

@@ -64,15 +64,9 @@ Import `EngineCapabilities` from `marker_gene_finder`. Scanpy declares H5AD-only
 input and one worker. Unsupported declared combinations are rejected before
 engine execution. Plans report capability conflicts through `can_execute` and
 `warnings`; a CLI batch plan exits unsuccessfully if any input cannot execute.
-Resource recommendations still describe Native versus Scanpy, not plugin
-performance. Plugins without declarations retain the permissive v2 contract;
-they must validate any additional engine-specific restrictions themselves.
+Resource estimates cover Native and Scanpy only. Plugins must check restrictions they do not declare.
 
-Plugin marker tables must have unique columns including non-null `cluster` and
-`gene`. Additional statistical columns remain optional for v2 compatibility,
-but known numeric columns must be finite, probabilities and expression fractions
-must be in [0, 1], and counts/ranks must be valid integers. Diagnostics must be
-JSON-compatible with finite numbers. Batch execution validates results before
-promoting temporary output to a successful artifact, and benchmarks measure
-elapsed time independently of plugin diagnostics. Built-in statistical defaults
-are unchanged.
+Plugin results need unique columns and non-null values in `cluster` and `gene`.
+Statistical columns are optional. Supply finite numbers, probabilities and fractions between 0 and 1, and integer counts and ranks.
+Diagnostics must contain JSON-compatible values with finite numbers.
+Batch jobs validate results before saving them. Benchmarks measure elapsed time independently of plugin diagnostics.

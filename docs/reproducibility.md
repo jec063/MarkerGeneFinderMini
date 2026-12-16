@@ -35,8 +35,6 @@ API, CLI, and web bundles share `marker_gene_results.csv`, `analysis_settings.js
 `analysis_config.json`, and `provenance.json`. The config file preserves requested
 settings and can be passed back to `--config`; provenance records effective
 settings and actual engine selection. Web bundles retain their optional cluster
-and expression summaries. Existing settings schemas, older bundles, and batch
-manifests remain supported. Legacy calls to `build_analysis_bundle` without
-provenance or configuration retain their existing archive layout.
+and expression summaries.
 
 For Studio project JSON, see [Verify a downloaded project offline](studio.md#verify-a-downloaded-project-offline). For batch manifests, see [CLI workflows](cli.md).

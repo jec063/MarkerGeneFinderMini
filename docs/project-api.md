@@ -37,7 +37,7 @@ curl -fsS -H "$auth" "$base/1" -o restored.json
 ```
 
 * POST accepts Studio project JSON up to 16 MiB. It verifies the embedded checksum and returns an ID, a created flag and the SHA-256 of the canonical archive. A new revision returns 201. Repeating the same archive returns 200 and the existing ID.
-* GET lists the newest first. Use a limit of 1–100 and pass the last ID as `before` for the next page.
+* GET lists the newest first. Use a limit of 1 to 100 and pass the last ID as `before` for the next page.
 * GET by ID verifies the stored project before downloading. Checksum verification detects corruption but cannot establish authorship.
 
 Missing or invalid credentials return 401. Other responses include 404 for a missing revision, 409 for failed storage verification, 413 for oversized input, 422 for an invalid project and 503 for unavailable storage. There are no edit or delete routes.
