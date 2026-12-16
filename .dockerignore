@@ -1,0 +1,12 @@
+**
+!requirements-api.txt
+!marker_gene_finder/
+marker_gene_finder/*
+!marker_gene_finder/project_api.py
+!marker_gene_finder/_library.py
+!marker_gene_finder/_projects.py
+!marker_gene_finder/verify_project.py
+!marker_gene_finder/settings.py
+!marker_gene_finder/filter_presets.py
+!marker_gene_finder/_constants.py
+!marker_gene_finder/version.py

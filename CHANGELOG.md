@@ -2,6 +2,11 @@
 
 [Current documentation](README.md) · [All GitHub releases](https://github.com/jec063/MarkerGeneFinderMini/releases)
 
+## [5.1.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v5.1.0)
+
+- Compare three quality screens in Studio and export counts, flag rates and changes in group share. The [PBMC3k case study](docs/pbmc-case-study.md) includes the chart, table, limitations and reproduction steps.
+- Save, list and restore verified Studio revisions with an optional [private API](docs/project-api.md). Includes interactive docs, Docker support and a container round-trip test.
+
 ## [5.0.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v5.0.0)
 
 Version 5.0 introduces Studio Home, sidebar navigation, light and dark themes and optional local project revisions.

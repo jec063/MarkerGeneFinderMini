@@ -55,3 +55,12 @@ jobs:
           cp -R data "$wheel_smoke_dir/data"
           cd "$wheel_smoke_dir"
           python check_installed_wheel.py --checkout "$GITHUB_WORKSPACE"
+
+  project-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check private project service over loopback
+        run: |
+          docker build -t studio-projects .
+          docker run --rm --network none -i studio-projects python - < scripts/check_api_container.py

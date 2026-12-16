@@ -8,3 +8,5 @@ recursive-include examples *.py
 recursive-include scripts *.py
 recursive-include tests *.py
 include .streamlit/config.toml
+include requirements-api.txt Dockerfile .dockerignore
+recursive-include docs *.csv

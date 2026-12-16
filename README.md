@@ -8,7 +8,7 @@ Find candidate marker genes in clustered expression data, explore cells on a map
 and compare saved runs. Use Studio in a browser or run the same analysis through
 the Python package and command line.
 
-**[Open Studio](https://cellcopilot-marker-finder.streamlit.app/)** · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Documentation](#documentation)
+**[Open Studio](https://cellcopilot-marker-finder.streamlit.app/)** · [PBMC3k case study](#can-a-group-shrink-and-still-gain-share) · [Compare two runs](https://cellcopilot-compare-runs.streamlit.app/) · [Run locally](#run-locally) · [Documentation](#documentation)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/studio-dark.png">
@@ -25,6 +25,31 @@ No upload needed. The bundled CSV produces eight result rows across four cluster
 
 On a phone, tap the top-left chevron to open the sidebar. Studio follows your
 browser theme on recent Streamlit releases. You can switch themes in **Settings → Theme**.
+
+## Can a group shrink and still gain share?
+
+**Yes.** In the public PBMC3k sample, a quality screen flags 159 of 1,144 CD4 T cells.
+Their share of the remaining sample still rises from **43.37% to 46.55%**.
+The group loses 13.9% of its cells while the sample loses 19.8% overall.
+
+![Changes in the share of eight cell groups under three quality screens](docs/images/pbmc-sensitivity.png)
+
+**Try it in Studio** via **Home → Review quality → Download sensitivity table**.
+The example holds two minimums fixed at 500 detected genes and 1,000 counts.
+Changing the mitochondrial limit changes which cells would remain in the denominator.
+
+| Mitochondrial limit | Flagged out of 2,638 | Remaining |
+| --- | ---: | ---: |
+| 3% | 522 | 2,116 |
+| 4% | 253 | 2,385 |
+| 5% | 188 | 2,450 |
+
+**Limitations** — These are hypothetical subsets of one processed sample.
+The labels stay fixed and Studio removes no cells. The comparison shows how
+sensitive the reported shares are to the screen. Deciding whether the pattern
+generalizes would require independent samples.
+
+[Read the analysis](docs/pbmc-case-study.md) · [Inspect all 24 rows](docs/pbmc-sensitivity.csv) · [Rebuild the figure](scripts/pbmc_sensitivity.py)
 
 ## Explore the workspaces
 
@@ -57,7 +82,7 @@ The report shows changed settings, result counts and file fingerprints.
 ## Run locally
 
 Use Python 3.10–3.12. For sensitive files, work locally. Start with a clone
-or [download the v5.0.0 source ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v5.0.0.zip)
+or [download the v5.1.0 source ZIP](https://github.com/jec063/MarkerGeneFinderMini/archive/refs/tags/v5.1.0.zip)
 and extract it. Run the installation commands in the folder containing `app.py`.
 
 ```bash
@@ -172,7 +197,7 @@ The folder contains an unencrypted `studio.sqlite3` database. It stores project 
 
 ## Testing and validation
 
-The v5.0.0 release passed 444 tests across the main suite and comparison
+The v5.1.0 release passed 450 tests across the main suite and comparison
 experiment combined. [GitHub Actions](https://github.com/jec063/MarkerGeneFinderMini/actions/workflows/tests.yml)
 runs tests on Python 3.10, 3.11 and 3.12, builds the wheel and source archive,
 and checks the installed wheel outside the checkout.
@@ -190,6 +215,7 @@ python -m pytest -q experiments/compare_marker_runs/test_compare.py experiments/
 | --- | --- |
 | [Studio walkthrough](docs/studio.md) | Screenshots, uploads, plots, reports and saved profiles |
 | [Inputs and methods](docs/methods.md) | CSV and H5AD formats, assumptions, engines and statistics |
+| [Private project REST API](docs/project-api.md) | Save, list and restore revisions with FastAPI or Docker |
 | [Python API](docs/python-api.md) | Installation, configuration, typed results and examples |
 | [Command-line workflows](docs/cli.md) | Inspection, planning, batch processing and recovery |
 | [Engine plugins](docs/engine-plugins.md) | Registration, capabilities and output validation |
@@ -200,16 +226,16 @@ python -m pytest -q experiments/compare_marker_runs/test_compare.py experiments/
 
 ## Latest release
 
-Current application version: **5.0.0**. The version is shown in the web
+Current application version: **5.1.0**. The version is shown in the web
 interface, available from the CLI with `--version`, and recorded in new
 analysis-settings exports and reproducibility bundles.
 
-Studio now opens on **Home**. Choose **Marker finder** in the sidebar for the
+Version 5.1 adds the [quality comparison](docs/pbmc-case-study.md) and an optional [private project service](docs/project-api.md).
+
+Studio opens on **Home**. Choose **Marker finder** in the sidebar for the
 previous starting screen. Existing project JSON files still open. The source
 archive includes Studio and example data. The wheel provides the package and CLI.
 
-[Download v5.0.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v5.0.0) · [Release history](CHANGELOG.md)
+[Download v5.1.0](https://github.com/jec063/MarkerGeneFinderMini/releases/tag/v5.1.0) · [Release history](CHANGELOG.md)
 
-### Roadmap
-
-The next proposed milestone is a project management API with interactive documentation, container deployment and integration tests. Track or suggest changes in [GitHub Issues](https://github.com/jec063/MarkerGeneFinderMini/issues).
+Track or suggest changes in [GitHub Issues](https://github.com/jec063/MarkerGeneFinderMini/issues).
