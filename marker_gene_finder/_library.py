@@ -46,11 +46,15 @@ def revisions(path):
         return db.execute("SELECT id, name, saved FROM revisions ORDER BY id DESC").fetchall()
 
 
+class MissingRevision(ValueError, LookupError):
+    """Requested revision is absent."""
+
+
 def restore_revision(path, number):
     with database(path) as db:
         row = db.execute("SELECT checksum, archive FROM revisions WHERE id=?", (number,)).fetchone()
     if not row:
-        raise ValueError("Revision not found.")
+        raise MissingRevision("Revision not found.")
     checksum, payload = row
     if not isinstance(payload, bytes) or digest(payload) != checksum:
         raise ValueError("The saved revision failed its checksum check.")

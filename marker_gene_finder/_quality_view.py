@@ -6,22 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from ._reports import quality_report
-
-
-def assess_quality(cells, min_genes, min_counts, max_mito_pct):
-    result = cells.assign(
-        low_genes=cells.genes < min_genes,
-        low_counts=cells.counts < min_counts,
-        high_mito=cells.mito_fraction > max_mito_pct / 100,
-    )
-    result["flagged"] = result.low_genes | result.low_counts | result.high_mito
-    summary = result.groupby("cluster").agg(
-        cells=("cell", "size"), flagged=("flagged", "sum"),
-        low_genes=("low_genes", "sum"), low_counts=("low_counts", "sum"),
-        high_mito=("high_mito", "sum"),
-    )
-    summary["flagged_fraction"] = summary.flagged / summary.cells
-    return result, summary.sort_values("flagged_fraction", ascending=False, kind="stable")
+from ._sensitivity import assess_quality, sensitivity
 
 
 def show_quality(path):
@@ -82,3 +67,34 @@ def show_quality(path):
                           "pbmc-cluster-review.csv", "text/csv")
     st.download_button("Download quality report", quality_report(summary, limits, sha256(path.read_bytes()).hexdigest()),
                        "quality-report.html", "text/html")
+
+    st.subheader("How do quality flags change cluster representation?")
+    st.caption(f"Compare fixed mitochondrial limits of 3%, 4% and 5% at your current minimums "
+               f"of {genes:,} genes and {counts:,} counts. The mitochondrial slider above controls the single preview only.")
+    study = sensitivity(cells, genes, counts)
+    totals = study.groupby("max_mito_pct")[["flagged", "retained", "mito_only"]].sum()
+    overview = totals.rename(columns={"flagged": "Flagged", "retained": "Retained", "mito_only": "Mitochondrial rule only"})
+    overview.index = [f"{limit}% limit" for limit in overview.index]
+    st.dataframe(overview, use_container_width=True)
+    st.write("Each point shows a cluster’s share of unflagged cells minus its original share, "
+             "in percentage points. A positive change can occur even when that cluster loses cells.")
+    valid = study.dropna(subset=["shift_pp"])
+    if len(valid) < len(study):
+        st.info("A limit with no cells remaining has no defined composition. Its points are omitted.")
+    if not valid.empty:
+        base = alt.Chart(valid)
+        dots = base.mark_point(filled=True, size=98, opacity=.9).encode(
+            y=alt.Y("cluster:N", title=None, axis=alt.Axis(labelLimit=175)),
+            x=alt.X("shift_pp:Q", title="Change in share (percentage points)", scale=alt.Scale(zero=True)),
+            color=alt.Color("max_mito_pct:N", title="Limit (%)",
+                            scale=alt.Scale(domain=[3, 4, 5], range=["#db5325", "#097f86", "#8865ca"])),
+            tooltip=["cluster:N", alt.Tooltip("max_mito_pct:N", title="Limit (%)"),
+                     "cells:Q", "retained:Q", alt.Tooltip("initial_share:Q", format=".2%"),
+                     alt.Tooltip("retained_share:Q", format=".2%"), alt.Tooltip("shift_pp:Q", format="+.3f")])
+        zero = alt.Chart(pd.DataFrame({"zero": [0]})).mark_rule(color="#8692a0").encode(x="zero:Q")
+        st.altair_chart((zero + dots).properties(height=300), use_container_width=True)
+    st.caption("Limitations · One processed PBMC3k example with fixed cluster labels. "
+               "Small clusters are sensitive to individual cells. Flags do not establish cell quality "
+               "or identify an optimal cutoff. No cells are removed from the source.")
+    st.download_button("Download sensitivity table", study.to_csv(index=False, float_format="%.10g"),
+                       "pbmc-sensitivity.csv", "text/csv")

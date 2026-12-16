@@ -9,7 +9,7 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 from .filter_presets import FILTER_PRESETS
-from .analysis import RANK_BY_CHOICES
+from ._constants import RANK_BY_CHOICES
 
 
 MAX_SETTINGS_BYTES = 1_000_000
